@@ -88,7 +88,7 @@ const init = () => {
     );
   });
 
-  document.getElementById("add_boxo")?.addEventListener("change", () => {
+  document.getElementById("add_boxo_field")?.addEventListener("change", () => {
     document
       ?.querySelector("body")
       ?.dispatchEvent(new Event("update_checkout"));

@@ -18,8 +18,33 @@ if (!class_exists('Boxo_Checkout')) {
                 #add_boxo_field[data-visible] {
                     display: block;
                 }
+
+                .boxo_container * {
+                    box-sizing: border-box;
+                }
+
+                /* Option 1: keep style as close to existing styles as possible */
+                .boxo_container input[type="radio"].input-radio {
+                    float: left;
+                    margin: 8px 10px 0px 5px;
+                }
+
+                /* Option 2: use a custom style */
+                /* .boxo_container input[type="radio"] {
+                    display: none;
+                }
+
+                .boxo_container label.radio {
+                    margin-bottom: 15px;
+                    padding: 10px 20px;
+                    box-shadow: 0 0 0 2px #06012e;
+                }
+
+                input[type="radio"]:checked+label.radio {
+                    box-shadow: 0 0 0 3px #01cc9b;
+                } */
             </style>
-<?php
+        <?php
         }
         public static function add_field() {
             if (!is_checkout()) {
@@ -27,11 +52,21 @@ if (!class_exists('Boxo_Checkout')) {
             }
 
             $deposit_formatted = '€' . number_format(Boxo_Options::deposit_cents() / 100, 2, ',', '.');
-            woocommerce_form_field('add_boxo', [
-                'type'  => 'checkbox',
-                'class' => 'add_boxo form-row-wide',
-                'label' => htmlspecialchars("Verzenden in herbruikbare verzendverpakking ($deposit_formatted statiegeld)")
-            ], WC()->checkout->get_value('add_boxo'));
+        ?>
+            <div class="boxo_container">
+                <?php
+                woocommerce_form_field('add_boxo', [
+                    'type'  => 'radio',
+                    'class' => 'add_boxo form-row-wide',
+                    'label' => htmlspecialchars("Kies je verpakking"),
+                    'options' => ['true' => "Herbruikbare verzendverpakking ($deposit_formatted statiegeld)", 'false' => 'Reguliere verzendverpakking'],
+                    'required' => true,
+                    'custom_attributes' => ['required' => 'true']
+                ], WC()->checkout->get_value('add_boxo'));
+                ?>
+            </div>
+
+<?php
         }
         public static function add_cart_fee() {
             if (!is_checkout() || !$_POST) {
@@ -45,7 +80,7 @@ if (!class_exists('Boxo_Checkout')) {
                 $post_data = $_POST;
             }
 
-            if (isset($post_data['add_boxo'])) {
+            if (isset($post_data['add_boxo']) && $post_data['add_boxo'] == 'true') {
                 WC()->cart->add_fee('Statiegeld (verzendverpakking)', Boxo_Options::deposit_cents() / 100);
             }
         }
