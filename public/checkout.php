@@ -41,6 +41,12 @@ if (!class_exists('Boxo_Checkout')) {
                 #boxo_packaging_field[data-visible] {
                     display: block;
                 }
+
+                /* Align radio buttons next to labels (not aligned by default in WooCommerce) */
+                #boxo_packaging_field .input-radio {
+                    float: left;
+                    margin: 8px 10px 0px 5px;
+                }
             </style>
 <?php
         }
@@ -59,6 +65,8 @@ if (!class_exists('Boxo_Checkout')) {
             }
 
             $deposit_formatted = '€' . number_format(Boxo_Options::deposit_cents() / 100, 2, ',', '.');
+            // The standard WooCommerce radio buttons are being used, but they might not align well in certain themes.
+            // In that case it might be necessary to add custom html instead of calling woocommerce_form_field. 
             woocommerce_form_field('boxo_packaging', [
                 'type'  => 'radio',
                 'class' => 'form-row-wide update_totals_on_change',
