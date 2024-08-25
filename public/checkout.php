@@ -42,13 +42,11 @@ if (!class_exists('Boxo_Checkout')) {
                     display: block;
                 }
 
-                /* Align radio buttons next to labels (not aligned by default in WooCommerce) */
-                #boxo_packaging_field .input-radio {
-                    float: left;
-                    margin: 8px 10px 0px 5px;
+                .boxo_packaging_option .input-radio {
+                    margin-right: 6px;
                 }
             </style>
-<?php
+        <?php
         }
 
         public static function enqueue_scripts() {
@@ -65,18 +63,30 @@ if (!class_exists('Boxo_Checkout')) {
             }
 
             $deposit_formatted = '€' . number_format(Boxo_Options::deposit_cents() / 100, 2, ',', '.');
-            // The standard WooCommerce radio buttons are being used, but they might not align well in certain themes.
-            // In that case it might be necessary to add custom html instead of calling woocommerce_form_field. 
-            woocommerce_form_field('boxo_packaging', [
-                'type'  => 'radio',
-                'class' => 'form-row-wide update_totals_on_change',
-                'label' => htmlspecialchars("Kies je verpakking"),
-                'options' => [
-                    'true' => "Herbruikbare verzendverpakking ($deposit_formatted statiegeld)",
-                    'false' => 'Reguliere verzendverpakking'
-                ],
-                'required' => true, // Only shows required indicator, does not actually make the field required
-            ], WC()->checkout->get_value('boxo_packaging'));
+            $value = WC()->checkout->get_value('boxo_packaging');
+
+            // The HTML for the input elements is based on the output of woocommerce_form_field.
+            // woocommerce_form_field is the recommended way to render a form element, but custom HTML was necessary to fix the layout of the radio buttons.
+            // This might have to be reconsidered if WooCommerce changes the implementation of woocommerce_form_field.
+        ?>
+            <p
+                class="form-row form-row-wide update_totals_on_change validate-required"
+                id="boxo_packaging_field"
+                data-priority="">
+                <label for="boxo_packaging_true">Kies je verpakking&nbsp;<abbr class="required" title="required">*</abbr>
+                </label>
+                <span class="woocommerce-input-wrapper">
+                    <label class="boxo_packaging_option">
+                        <input name="boxo_packaging" id="boxo_packaging_true" class="input-radio" type="radio" value="true" <?= $value == 'true' ? 'checked' : '' ?>>
+                        Herbruikbare verzendverpakking (<?= $deposit_formatted ?> statiegeld)
+                    </label>
+                    <label class="boxo_packaging_option">
+                        <input name="boxo_packaging" id="boxo_packaging_false" class="input-radio" type="radio" value="false" <?= $value == 'false' ? 'checked' : '' ?>>
+                        Reguliere verzendverpakking
+                    </label>
+                </span>
+            </p>
+<?php
         }
 
         public static function add_deposit_fee() {
