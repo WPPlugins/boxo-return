@@ -47,8 +47,8 @@ if (!class_exists('Boxo_Admin')) {
             </div>
 <?php
         }
+
         public static function add_settings_link($links) {
-            // TODO: update url:
             $url = admin_url('admin.php?page=boxo-return');
             $action_links = array(
                 'settings' => '<a href="' . $url . '">Settings</a>',

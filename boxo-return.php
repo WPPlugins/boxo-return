@@ -1,7 +1,7 @@
 <?php
 /*
 * Plugin Name: Boxo Return
-* Version: 0.0.3
+* Version: 0.0.4
 * Description: Allows customers to select Boxo during checkout.
 * Author: Boxo
 * Author URI: https://www.boxo.nu
@@ -22,6 +22,7 @@ include plugin_dir_path(__FILE__) . 'includes/api.php';
 if (is_admin()) {
     include plugin_dir_path(__FILE__) . 'admin/admin.php';
     include plugin_dir_path(__FILE__) . 'admin/settings.php';
+    include plugin_dir_path(__FILE__) . 'admin/order.php';
 }
 include plugin_dir_path(__FILE__) . 'public/checkout.php';
 

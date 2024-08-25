@@ -19,10 +19,11 @@ if (!class_exists('Boxo_Api')) {
                 'permission_callback' => [$this, 'has_permission'],
             ));
         }
+
         public function handle_service_available($req) {
             $postal_code = $req['postal_code'];
             if (!$postal_code) {
-                $res = rest_ensure_response('Missing query parameter: postal_code');
+                $res = rest_ensure_response('Missing query param: postal_code');
                 $res->set_status(400);
                 return $res;
             }
@@ -71,6 +72,7 @@ if (!class_exists('Boxo_Api')) {
             }
             return ['available' => false];
         }
+
         public function has_permission() {
             return true;
         }
