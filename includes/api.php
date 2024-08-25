@@ -12,10 +12,13 @@ if (!class_exists('Boxo_Api')) {
             $this->boxo_return_base_url = $boxo_return_base_url;
         }
 
-        public function has_permission() {
-            return true;
+        public function add_service_available_endpoint() {
+            register_rest_route('boxo', '/service-available', array(
+                'methods' => WP_REST_Server::READABLE,
+                'callback' => [$this, 'handle_service_available'],
+                'permission_callback' => [$this, 'has_permission'],
+            ));
         }
-
         public function handle_service_available($req) {
             $postal_code = $req['postal_code'];
             if (!$postal_code) {
@@ -68,13 +71,8 @@ if (!class_exists('Boxo_Api')) {
             }
             return ['available' => false];
         }
-
-        public function add_service_available_endpoint() {
-            register_rest_route('boxo', '/service-available', array(
-                'methods' => WP_REST_Server::READABLE,
-                'callback' => [$this, 'handle_service_available'],
-                'permission_callback' => [$this, 'has_permission'],
-            ));
+        public function has_permission() {
+            return true;
         }
     }
 }
@@ -82,4 +80,5 @@ if (!class_exists('Boxo_Api')) {
 // Boxo Return base url can be overwritten when using wp-env
 $boxo_api = new Boxo_Api(defined('BOXO_RETURN_BASE_URL') ? BOXO_RETURN_BASE_URL : 'https://api.boxo.nu');
 
+// Add API endpoint
 add_action('rest_api_init', [$boxo_api, 'add_service_available_endpoint']);

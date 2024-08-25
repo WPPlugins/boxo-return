@@ -4,8 +4,22 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+// Add Boxo features to checkout page
+// Load after WooCommerce
+add_action('plugins_loaded', 'Boxo_Checkout::init', 10);
+
 if (!class_exists('Boxo_Checkout')) {
     class Boxo_Checkout {
+        public static function init() {
+            // Add styles
+            add_action('wp_head', 'Boxo_Checkout::add_styles');
+            // Add javascript
+            add_action('wp_enqueue_scripts', 'Boxo_Checkout::enqueue_scripts');
+            // Add boxo field
+            add_action('woocommerce_checkout_after_customer_details', 'Boxo_Checkout::add_boxo_field');
+            // Add deposit to total price 
+            add_action('woocommerce_cart_calculate_fees', 'Boxo_Checkout::add_deposit_fee');
+        }
         public static function add_styles() {
             if (!is_checkout()) {
                 return;
@@ -46,7 +60,14 @@ if (!class_exists('Boxo_Checkout')) {
             </style>
         <?php
         }
-        public static function add_field() {
+        public static function enqueue_scripts() {
+            if (!is_checkout()) {
+                return;
+            }
+
+            wp_enqueue_script_module('boxo_checkout', plugins_url('checkout.js', __FILE__));
+        }
+        public static function add_boxo_field() {
             if (!is_checkout()) {
                 return;
             }
@@ -68,7 +89,7 @@ if (!class_exists('Boxo_Checkout')) {
 
 <?php
         }
-        public static function add_cart_fee() {
+        public static function add_deposit_fee() {
             if (!is_checkout() || !$_POST) {
                 return;
             }
@@ -84,21 +105,5 @@ if (!class_exists('Boxo_Checkout')) {
                 WC()->cart->add_fee('Statiegeld (verzendverpakking)', Boxo_Options::deposit_cents() / 100);
             }
         }
-        public static function enqueue_scripts() {
-            if (!is_checkout()) {
-                return;
-            }
-
-            wp_enqueue_script_module('boxo_checkout', plugins_url('checkout.js', __FILE__));
-        }
-        public static function init() {
-            add_action('woocommerce_checkout_after_customer_details', 'Boxo_Checkout::add_field');
-            add_action('wp_head', 'Boxo_Checkout::add_styles');
-            add_action('woocommerce_cart_calculate_fees', 'Boxo_Checkout::add_cart_fee');
-            add_action('wp_enqueue_scripts', 'Boxo_Checkout::enqueue_scripts');
-        }
     }
 }
-
-// Load plugin after WooCommerce
-add_action('plugins_loaded', 'Boxo_Checkout::init', 10);
