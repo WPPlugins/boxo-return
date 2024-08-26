@@ -42,8 +42,14 @@ if (!class_exists('Boxo_Checkout')) {
                     display: block;
                 }
 
+                /* Hide automatically inserted br tags */
+                #boxo_packaging_field br {
+                    display: none !important;
+                }
+
                 .boxo_packaging_option .input-radio {
-                    margin-right: 6px;
+                    vertical-align: middle !important;
+                    margin: 0 6px 0 0 !important;
                 }
             </style>
         <?php
