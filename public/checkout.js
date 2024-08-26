@@ -47,24 +47,34 @@ const handleChange = async () => {
     return
   }
 
-  const billingCountrySelect = document.getElementById('billing_country')
-  if (!(billingCountrySelect instanceof HTMLSelectElement)) {
-    console.error('[Boxo Return] Could not get billing country select')
+  // Billing country input is either a <select> (multiple countries) or a hidden <input> (single country)
+  const billingCountryInput = document.getElementById('billing_country')
+  if (
+    !(
+      billingCountryInput instanceof HTMLSelectElement ||
+      billingCountryInput instanceof HTMLInputElement
+    )
+  ) {
+    console.error('[Boxo Return] Could not get billing country input')
     return
   }
 
   const shippingAddressCheckbox = document.getElementById('ship-to-different-address-checkbox')
   const shippingPostalCodeInput = document.getElementById('shipping_postcode')
-  const shippingCountrySelect = document.getElementById('shipping_country')
+  const shippingCountryInput = document.getElementById('shipping_country')
 
   // Shipping address is billing address if no separate shipping address is provided
   const hasShippingAddress =
     shippingAddressCheckbox instanceof HTMLInputElement && shippingAddressCheckbox?.checked
 
+  console.log('billingCountrySelect.value', billingCountryInput.value)
   const country =
-    hasShippingAddress && shippingCountrySelect instanceof HTMLSelectElement
-      ? shippingCountrySelect.value
-      : billingCountrySelect.value
+    hasShippingAddress &&
+    // Shipping country input is either a <select> (multiple countries) or a hidden <input> (single country)
+    (shippingCountryInput instanceof HTMLSelectElement ||
+      shippingCountryInput instanceof HTMLInputElement)
+      ? shippingCountryInput.value
+      : billingCountryInput.value
   if (country !== 'NL') {
     return
   }
