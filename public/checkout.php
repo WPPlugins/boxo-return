@@ -34,14 +34,6 @@ if (!class_exists('Boxo_Checkout')) {
                 return;
             } ?>
             <style>
-                #boxo_packaging_field {
-                    display: none;
-                }
-
-                #boxo_packaging_field[data-visible] {
-                    display: block;
-                }
-
                 /* Hide automatically inserted br tags */
                 #boxo_packaging_field br {
                     display: none !important;
@@ -74,24 +66,28 @@ if (!class_exists('Boxo_Checkout')) {
             // The HTML for the input elements is based on the output of woocommerce_form_field.
             // woocommerce_form_field is the recommended way to render a form element, but custom HTML was necessary to fix the layout of the radio buttons.
             // This might have to be reconsidered if WooCommerce changes the implementation of woocommerce_form_field.
+            // A hidden input is added when Boxo is available, so that validation for the field will be enabled.
         ?>
-            <p
-                class="form-row form-row-wide update_totals_on_change validate-required"
-                id="boxo_packaging_field"
-                data-priority="">
-                <label for="boxo_packaging_true">Kies je verpakking&nbsp;<abbr class="required" title="required">*</abbr>
-                </label>
-                <span class="woocommerce-input-wrapper">
-                    <label class="boxo_packaging_option">
-                        <input name="boxo_packaging" id="boxo_packaging_true" class="input-radio" type="radio" value="true" <?= $value == 'true' ? 'checked' : '' ?>>
-                        Herbruikbare verzendverpakking (<?= $deposit_formatted ?> statiegeld)
+            <template id="boxo_packaging_field_template">
+                <p
+                    class="form-row form-row-wide update_totals_on_change validate-required"
+                    id="boxo_packaging_field"
+                    data-priority="">
+                    <input name="boxo_available" type="hidden" value="true" />
+                    <label for="boxo_packaging_true">Kies je verpakking&nbsp;<abbr class="required" title="required">*</abbr>
                     </label>
-                    <label class="boxo_packaging_option">
-                        <input name="boxo_packaging" id="boxo_packaging_false" class="input-radio" type="radio" value="false" <?= $value == 'false' ? 'checked' : '' ?>>
-                        Reguliere verzendverpakking
-                    </label>
-                </span>
-            </p>
+                    <span class="woocommerce-input-wrapper">
+                        <label class="boxo_packaging_option">
+                            <input name="boxo_packaging" id="boxo_packaging_true" class="input-radio" type="radio" value="true" <?= $value == 'true' ? 'checked' : '' ?>>
+                            Herbruikbare verzendverpakking (<?= $deposit_formatted ?> statiegeld)
+                        </label>
+                        <label class="boxo_packaging_option">
+                            <input name="boxo_packaging" id="boxo_packaging_false" class="input-radio" type="radio" value="false" <?= $value == 'false' ? 'checked' : '' ?>>
+                            Reguliere verzendverpakking
+                        </label>
+                    </span>
+                </p>
+            </template>
 <?php
         }
 
@@ -113,10 +109,18 @@ if (!class_exists('Boxo_Checkout')) {
         }
 
         public static function validate_packaging_field() {
-            if (!is_checkout()) {
+            if (!is_checkout() || !$_POST) {
                 return;
             }
-            if (!$_POST['boxo_packaging']) {
+
+            error_log(var_export($_POST, true));
+
+            $boxo_available = isset($_POST['boxo_available']) && $_POST['boxo_available'] == "true";
+            if (!$boxo_available) {
+                return;
+            }
+
+            if (!isset($_POST['boxo_packaging'])) {
                 wc_add_notice(esc_html__('Selecteer een verzendverpakking.'), 'error');
             }
         }

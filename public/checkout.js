@@ -1,8 +1,17 @@
 import {parsePostalCode} from '../utils/utils.js'
 
-const boxoField = document.getElementById('boxo_packaging_field')
-if (!boxoField) {
-  throw new Error('[Boxo Return] Could not get packaging field')
+const fieldTemplate = document.getElementById('boxo_packaging_field_template')
+if (!(fieldTemplate instanceof HTMLTemplateElement)) {
+  throw new Error('[Boxo Return] Could not get field template')
+}
+
+const addBoxoField = () => {
+  const clone = fieldTemplate.content.cloneNode(true)
+  fieldTemplate.after(clone)
+}
+
+const removeBoxoField = () => {
+  document.getElementById('boxo_packaging_field')?.remove()
 }
 
 /**
@@ -39,7 +48,7 @@ const isBoxoAvailable = async (postalCode) => {
  * Check whether Boxo can be used and show or hide the packaging input accordingly.
  */
 const handleChange = async () => {
-  boxoField.removeAttribute('data-visible')
+  removeBoxoField()
 
   const billingPostalCodeInput = document.getElementById('billing_postcode')
   if (!(billingPostalCodeInput instanceof HTMLInputElement)) {
@@ -67,7 +76,6 @@ const handleChange = async () => {
   const hasShippingAddress =
     shippingAddressCheckbox instanceof HTMLInputElement && shippingAddressCheckbox?.checked
 
-  console.log('billingCountrySelect.value', billingCountryInput.value)
   const country =
     hasShippingAddress &&
     // Shipping country input is either a <select> (multiple countries) or a hidden <input> (single country)
@@ -88,7 +96,7 @@ const handleChange = async () => {
     return
   }
   if (await isBoxoAvailable(postalCode)) {
-    boxoField.setAttribute('data-visible', 'true')
+    addBoxoField()
   }
 }
 

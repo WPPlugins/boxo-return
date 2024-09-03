@@ -3,7 +3,7 @@ Contributors: boxodev
 Tags: shipping, packaging
 Requires at least: 4.7
 Tested up to: 6.5.3 
-Stable tag: 0.0.9 
+Stable tag: 0.0.10
 Requires PHP: 7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -17,7 +17,7 @@ Met deze app bied je klanten de optie voor een herbruikbare verzendverpakking in
 
 == Frequently Asked Questions ==
 
-Op onze website vind je een overzicht met de meest gestelde vragen: www.boxo.nu/zakelijk/service
+Op onze website vind je een overzicht met de meest gestelde vragen: [www.boxo.nu/zakelijk/service](https://www.boxo.nu/zakelijk/service)
 
 == Screenshots ==
 
