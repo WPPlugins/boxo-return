@@ -68,6 +68,7 @@ if (!class_exists('Boxo_Checkout')) {
             // This might have to be reconsidered if WooCommerce changes the implementation of woocommerce_form_field.
             // A hidden input is added when Boxo is available, so that validation for the field will be enabled.
         ?>
+            <div id="boxo-data" data-service-available-url=<?= rest_url('boxo/service-available') ?> style="display: none;"></div>
             <template id="boxo_packaging_field_template">
                 <p
                     class="form-row form-row-wide update_totals_on_change validate-required"

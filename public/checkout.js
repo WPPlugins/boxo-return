@@ -1,5 +1,15 @@
 import {parsePostalCode} from '../utils/utils.js'
 
+const serverData = document.getElementById('boxo-data')
+if (!(serverData instanceof HTMLDivElement)) {
+  throw new Error('[Boxo Return] Could not get server data')
+}
+
+const serviceAvailableUrl = serverData.getAttribute('data-service-available-url')
+if (!serviceAvailableUrl) {
+  throw new Error('[Boxo Return] Could not get service available URL')
+}
+
 const fieldTemplate = document.getElementById('boxo_packaging_field_template')
 if (!(fieldTemplate instanceof HTMLTemplateElement)) {
   throw new Error('[Boxo Return] Could not get field template')
@@ -20,9 +30,7 @@ const removeBoxoField = () => {
  */
 const isBoxoAvailable = async (postalCode) => {
   try {
-    // WordPress REST URL depends on configured permalink structure
-    const restUrl = document.querySelector('link[rel="https://api.w.org/"]')?.getAttribute('href')
-    const url = new URL(`${restUrl}boxo/service-available`)
+    const url = new URL(serviceAvailableUrl)
     url.searchParams.set('postal_code', postalCode)
 
     const res = await fetch(url.toString())
