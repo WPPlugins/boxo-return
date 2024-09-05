@@ -10,18 +10,81 @@ if (!serviceAvailableUrl) {
   throw new Error('[Boxo Return] Could not get service available URL')
 }
 
-const fieldTemplate = document.getElementById('boxo_packaging_field_template')
-if (!(fieldTemplate instanceof HTMLTemplateElement)) {
-  throw new Error('[Boxo Return] Could not get field template')
+/**
+ * The state of the Boxo container is tracked so that it can be persisted through partial reloads triggered by WooCommerce.
+ * For example, when the user changes the postal code, the order review section is reloaded (and the update_checkout event is dispatched) and the state is reapplied.
+ * @type {{containerVisible: boolean; selection: string | null}}
+ */
+const state = {
+  containerVisible: false,
+  selection: null
 }
 
-const addBoxoField = () => {
-  const clone = fieldTemplate.content.cloneNode(true)
-  fieldTemplate.after(clone)
+// Showing and hiding works differently for the Boxo container and the inputs:
+// - Container: because this is a table row, it needs to stay in the DOM, and is shown/hidden with CSS.
+// - Inputs: because these are registered in the form, they need to be added to or removed from the DOM completely.
+const showBoxoContainer = () => {
+  const container = document.getElementById('boxo_container')
+  if (!(container instanceof HTMLTableRowElement)) {
+    throw Error('[Boxo Return] Could not get container')
+  }
+
+  if (container.hasAttribute('data-visible')) {
+    return
+  }
+
+  // Show the container
+  state.containerVisible = true
+  container.setAttribute('data-visible', '')
+
+  // Add the inputs
+  const inputsContainer = document.getElementById('boxo_inputs_container')
+  if (!(inputsContainer instanceof HTMLDivElement)) {
+    throw new Error('[Boxo Return] Could not get inputs container')
+  }
+
+  const inputsTemplate = document.getElementById('boxo_inputs_template')
+  if (!(inputsTemplate instanceof HTMLTemplateElement)) {
+    throw new Error('[Boxo Return] Could not get inputs template')
+  }
+
+  const clone = inputsTemplate.content.cloneNode(true)
+  inputsContainer.appendChild(clone)
 }
 
-const removeBoxoField = () => {
-  document.getElementById('boxo_packaging_field')?.remove()
+const hideBoxoContainer = () => {
+  const container = document.getElementById('boxo_container')
+  if (!(container instanceof HTMLTableRowElement)) {
+    throw Error('[Boxo Return] Could not get container')
+  }
+
+  // Hide the container
+  state.containerVisible = false
+  container.removeAttribute('data-visible')
+
+  const inputsContainer = document.getElementById('boxo_inputs_container')
+  if (!(inputsContainer instanceof HTMLDivElement)) {
+    throw new Error('[Boxo Return] Could not get inputs container')
+  }
+
+  // Remove the inputs
+  inputsContainer.innerHTML = ''
+}
+
+const applyState = () => {
+  if (state.containerVisible) {
+    showBoxoContainer()
+  }
+
+  if (!state.selection) {
+    return
+  }
+
+  const selectedInput = document.querySelector(`[name=boxo_packaging][value=${state.selection}]`)
+  if (!(selectedInput instanceof HTMLInputElement)) {
+    throw new Error('[Boxo Return] Could not find selected input')
+  }
+  selectedInput.checked = true
 }
 
 /**
@@ -56,7 +119,7 @@ const isBoxoAvailable = async (postalCode) => {
  * Check whether Boxo can be used and show or hide the packaging input accordingly.
  */
 const handleChange = async () => {
-  removeBoxoField()
+  hideBoxoContainer()
 
   const billingPostalCodeInput = document.getElementById('billing_postcode')
   if (!(billingPostalCodeInput instanceof HTMLInputElement)) {
@@ -72,8 +135,7 @@ const handleChange = async () => {
       billingCountryInput instanceof HTMLInputElement
     )
   ) {
-    console.error('[Boxo Return] Could not get billing country input')
-    return
+    throw new Error('[Boxo Return] Could not get billing country input')
   }
 
   const shippingAddressCheckbox = document.getElementById('ship-to-different-address-checkbox')
@@ -83,7 +145,6 @@ const handleChange = async () => {
   // Shipping address is billing address if no separate shipping address is provided
   const hasShippingAddress =
     shippingAddressCheckbox instanceof HTMLInputElement && shippingAddressCheckbox?.checked
-
   const country =
     hasShippingAddress &&
     // Shipping country input is either a <select> (multiple countries) or a hidden <input> (single country)
@@ -103,21 +164,34 @@ const handleChange = async () => {
   if (!postalCode) {
     return
   }
+
   if (await isBoxoAvailable(postalCode)) {
-    addBoxoField()
+    showBoxoContainer()
   }
 }
 
 const init = () => {
   handleChange()
 
-  // Must use jQuery for this event handler because propagation of the country select change event seems to be blocked
+  // Must use jQuery for event handlers because propagation of certain events appears to be blocked.
   jQuery(function ($) {
     $(document.body).on(
       'change',
       '#billing_country, #billing_postcode, #shipping_country, #shipping_postcode, #ship-to-different-address-checkbox',
-      handleChange
+      () => {
+        handleChange()
+        document.body.dispatchEvent(new Event('update_checkout'))
+      }
     )
+
+    $(document.body).on('change', '[name=boxo_packaging]', (e) => {
+      state.selection = e.target.value
+      document.body.dispatchEvent(new Event('update_checkout'))
+    })
+
+    // Order review is reloaded by WooCommerce on certain events, eg. when the postal code is changed.
+    // Because this resets the boxo container in the order review, we need to reapply the previous state.
+    $(document.body).on('updated_checkout', applyState)
   })
 }
 

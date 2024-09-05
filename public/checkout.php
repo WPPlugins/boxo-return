@@ -17,7 +17,7 @@ if (!class_exists('Boxo_Checkout')) {
             add_action('wp_enqueue_scripts', 'Boxo_Checkout::enqueue_scripts');
 
             // Add packaging field
-            add_action('woocommerce_before_order_notes', 'Boxo_Checkout::add_packaging_field');
+            add_action('woocommerce_review_order_before_shipping', 'Boxo_Checkout::add_packaging_field');
 
             // Add deposit to total price 
             add_action('woocommerce_cart_calculate_fees', 'Boxo_Checkout::add_deposit_fee');
@@ -34,14 +34,13 @@ if (!class_exists('Boxo_Checkout')) {
                 return;
             } ?>
             <style>
-                /* Hide automatically inserted br tags */
-                #boxo_packaging_field br {
-                    display: none !important;
+                #boxo_container:not([data-visible]) {
+                    display: none;
                 }
 
-                .boxo_packaging_option .input-radio {
-                    vertical-align: middle !important;
-                    margin: 0 6px 0 0 !important;
+                /* Hide automatically inserted br tags */
+                #boxo_container br {
+                    display: none !important;
                 }
             </style>
         <?php
@@ -51,7 +50,6 @@ if (!class_exists('Boxo_Checkout')) {
             if (!is_checkout()) {
                 return;
             }
-
             wp_enqueue_script_module('boxo_checkout', plugins_url('checkout.js', __FILE__));
         }
 
@@ -63,32 +61,33 @@ if (!class_exists('Boxo_Checkout')) {
             $deposit_formatted = '€' . number_format(Boxo_Options::deposit_cents() / 100, 2, ',', '.');
             $value = WC()->checkout->get_value('boxo_packaging');
 
-            // The HTML for the input elements is based on the output of woocommerce_form_field.
-            // woocommerce_form_field is the recommended way to render a form element, but custom HTML was necessary to fix the layout of the radio buttons.
-            // This might have to be reconsidered if WooCommerce changes the implementation of woocommerce_form_field.
-            // A hidden input is added when Boxo is available, so that validation for the field will be enabled.
+            // The HTML for the input elements is based on the HTML for standard shipping inputs in WooCommerce.
+            // A hidden input shows whether Boxo is available so that validation can run accordingly.
         ?>
             <div id="boxo-data" data-service-available-url=<?= rest_url('boxo/service-available') ?> style="display: none;"></div>
-            <template id="boxo_packaging_field_template">
-                <p
-                    class="form-row form-row-wide update_totals_on_change validate-required"
-                    id="boxo_packaging_field"
-                    data-priority="">
-                    <input name="boxo_available" type="hidden" value="true" />
-                    <label for="boxo_packaging_true">Kies je verpakking&nbsp;<abbr class="required" title="required">*</abbr>
-                    </label>
-                    <span class="woocommerce-input-wrapper">
-                        <label class="boxo_packaging_option">
-                            <input name="boxo_packaging" id="boxo_packaging_true" class="input-radio" type="radio" value="true" <?= $value == 'true' ? 'checked' : '' ?>>
-                            Herbruikbare verzendverpakking (<?= $deposit_formatted ?> statiegeld)
-                        </label>
-                        <label class="boxo_packaging_option">
-                            <input name="boxo_packaging" id="boxo_packaging_false" class="input-radio" type="radio" value="false" <?= $value == 'false' ? 'checked' : '' ?>>
-                            Reguliere verzendverpakking
-                        </label>
-                    </span>
-                </p>
-            </template>
+            <tr id="boxo_container" class="woocommerce-shipping-totals shipping">
+                <th>Verzendverpakking</th>
+                <td data-title="Verzendverpakking">
+                    <div id="boxo_inputs_container"></div>
+                    <template id="boxo_inputs_template">
+                        <input type="hidden" name="boxo_available" value="true">
+                        <ul id="shipping_method" class="woocommerce-shipping-methods">
+                            <li>
+                                <input type="radio" name="boxo_packaging" id="boxo_packaging_true" value="true" class="shipping_method" <?= $value == 'true' ? 'checked' : '' ?> />
+                                <label for="boxo_packaging_true">
+                                    Herbruikbaar (<?= $deposit_formatted ?> statiegeld)
+                                </label>
+                            </li>
+                        </ul>
+                        <ul id="shipping_method" class="woocommerce-shipping-methods">
+                            <li>
+                                <input type="radio" name="boxo_packaging" id="boxo_packaging_false" value="false" class="shipping_method" <?= $value == 'false' ? 'checked' : '' ?> />
+                                <label for="boxo_packaging_false">Regulier</label>
+                            </li>
+                        </ul>
+                    </template>
+                </td>
+            </tr>
 <?php
         }
 
@@ -105,7 +104,7 @@ if (!class_exists('Boxo_Checkout')) {
             }
 
             if (isset($post_data['boxo_packaging']) && $post_data['boxo_packaging'] == 'true') {
-                WC()->cart->add_fee('Statiegeld (verzendverpakking)', Boxo_Options::deposit_cents() / 100);
+                WC()->cart->add_fee('Statiegeld', Boxo_Options::deposit_cents() / 100);
             }
         }
 
@@ -114,14 +113,19 @@ if (!class_exists('Boxo_Checkout')) {
                 return;
             }
 
-            error_log(var_export($_POST, true));
+            if (isset($_POST['post_data'])) {
+                parse_str($_POST['post_data'], $post_data);
+            } else {
+                // Fallback for final checkout (non-ajax)
+                $post_data = $_POST;
+            }
 
-            $boxo_available = isset($_POST['boxo_available']) && $_POST['boxo_available'] == "true";
+            $boxo_available = isset($post_data['boxo_available']) && $post_data['boxo_available'] == "true";
             if (!$boxo_available) {
                 return;
             }
 
-            if (!isset($_POST['boxo_packaging'])) {
+            if (!isset($post_data['boxo_packaging'])) {
                 wc_add_notice(esc_html__('Selecteer een verzendverpakking.'), 'error');
             }
         }
@@ -130,7 +134,9 @@ if (!class_exists('Boxo_Checkout')) {
             if (!is_checkout()) {
                 return;
             }
+
             if (!empty($_POST['boxo_packaging'])) {
+                error_log(print_r($_POST, true) . PHP_EOL, 3, 'php://stdout');
                 $order = wc_get_order($order_id);
                 $order->update_meta_data('boxo_packaging', sanitize_text_field($_POST['boxo_packaging']));
                 $order->save_meta_data();
