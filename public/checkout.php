@@ -79,8 +79,6 @@ if (!class_exists('Boxo_Checkout')) {
                                     Herbruikbaar (<?= $deposit_formatted ?> statiegeld)
                                 </label>
                             </li>
-                        </ul>
-                        <ul id="shipping_method" class="woocommerce-shipping-methods">
                             <li>
                                 <input type="radio" name="boxo_packaging" id="boxo_packaging_false" value="false" class="shipping_method" <?= $value == 'false' ? 'checked' : '' ?> />
                                 <label for="boxo_packaging_false">Regulier</label>
