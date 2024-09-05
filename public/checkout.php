@@ -30,7 +30,7 @@ if (!class_exists('Boxo_Checkout')) {
         }
 
         public static function add_styles() {
-            if (!is_checkout()) {
+            if (!Boxo_Checkout::should_load()) {
                 return;
             } ?>
             <style>
@@ -47,24 +47,25 @@ if (!class_exists('Boxo_Checkout')) {
         }
 
         public static function enqueue_scripts() {
-            if (!is_checkout()) {
+            if (!Boxo_Checkout::should_load()) {
                 return;
             }
             wp_enqueue_script_module('boxo_checkout', plugins_url('checkout.js', __FILE__));
         }
 
         public static function add_packaging_field() {
-            if (!is_checkout()) {
+            if (!Boxo_Checkout::should_load()) {
                 return;
             }
 
             $deposit_formatted = '€' . number_format(Boxo_Options::deposit_cents() / 100, 2, ',', '.');
             $value = WC()->checkout->get_value('boxo_packaging');
+            $shop_country = WC()->countries->get_base_country();
 
             // The HTML for the input elements is based on the HTML for standard shipping inputs in WooCommerce.
             // A hidden input shows whether Boxo is available so that validation can run accordingly.
         ?>
-            <div id="boxo-data" data-service-available-url=<?= rest_url('boxo/service-available') ?> style="display: none;"></div>
+            <div id="boxo-data" data-service-available-url="<?= rest_url('boxo/service-available') ?>" data-shop-country="<?= $shop_country ?>" style="display: none;"></div>
             <tr id="boxo_container" class="woocommerce-shipping-totals shipping">
                 <th>Verzendverpakking</th>
                 <td data-title="Verzendverpakking">
@@ -92,7 +93,7 @@ if (!class_exists('Boxo_Checkout')) {
         }
 
         public static function add_deposit_fee() {
-            if (!is_checkout() || !$_POST) {
+            if (!Boxo_Checkout::should_load() || !$_POST) {
                 return;
             }
 
@@ -109,7 +110,7 @@ if (!class_exists('Boxo_Checkout')) {
         }
 
         public static function validate_packaging_field() {
-            if (!is_checkout() || !$_POST) {
+            if (!Boxo_Checkout::should_load() || !$_POST) {
                 return;
             }
 
@@ -131,7 +132,7 @@ if (!class_exists('Boxo_Checkout')) {
         }
 
         public static function update_order_meta($order_id) {
-            if (!is_checkout()) {
+            if (!Boxo_Checkout::should_load()) {
                 return;
             }
 
@@ -141,6 +142,11 @@ if (!class_exists('Boxo_Checkout')) {
                 $order->update_meta_data('boxo_packaging', sanitize_text_field($_POST['boxo_packaging']));
                 $order->save_meta_data();
             }
+        }
+
+        public static function should_load() {
+            // Only load on the actual checkout page, not on the order received page.
+            return is_checkout() && !is_wc_endpoint_url('order-received');
         }
     }
 }

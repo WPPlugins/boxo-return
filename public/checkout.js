@@ -10,6 +10,8 @@ if (!serviceAvailableUrl) {
   throw new Error('[Boxo Return] Could not get service available URL')
 }
 
+const shopCountry = serverData.getAttribute('data-shop-country')
+
 /**
  * The state of the Boxo container is tracked so that it can be persisted through partial reloads triggered by WooCommerce.
  * For example, when the user changes the postal code, the order review section is reloaded (and the update_checkout event is dispatched) and the state is reapplied.
@@ -21,7 +23,7 @@ const state = {
 }
 
 // Showing and hiding works differently for the Boxo container and the inputs:
-// - Container: because this is a table row, it needs to stay in the DOM, and is shown/hidden with CSS.
+// - Container: because this is a table row, it needs to stay in the DOM, and is shown/hidden using CSS.
 // - Inputs: because these are registered in the form, they need to be added to or removed from the DOM completely.
 const showBoxoContainer = () => {
   const container = document.getElementById('boxo_container')
@@ -121,46 +123,35 @@ const isBoxoAvailable = async (postalCode) => {
 const handleChange = async () => {
   hideBoxoContainer()
 
-  const billingPostalCodeInput = document.getElementById('billing_postcode')
-  if (!(billingPostalCodeInput instanceof HTMLInputElement)) {
-    console.error('[Boxo Return] Could not get billing postal code input')
-    return
-  }
-
-  // Billing country input is either a <select> (multiple countries) or a hidden <input> (single country)
-  const billingCountryInput = document.getElementById('billing_country')
-  if (
-    !(
-      billingCountryInput instanceof HTMLSelectElement ||
-      billingCountryInput instanceof HTMLInputElement
-    )
-  ) {
-    throw new Error('[Boxo Return] Could not get billing country input')
-  }
-
+  // If shipping address is different from billing address, use shipping address.
+  // Otherwise, use billing address.
   const shippingAddressCheckbox = document.getElementById('ship-to-different-address-checkbox')
-  const shippingPostalCodeInput = document.getElementById('shipping_postcode')
-  const shippingCountryInput = document.getElementById('shipping_country')
-
-  // Shipping address is billing address if no separate shipping address is provided
   const hasShippingAddress =
-    shippingAddressCheckbox instanceof HTMLInputElement && shippingAddressCheckbox?.checked
+    shippingAddressCheckbox instanceof HTMLInputElement && shippingAddressCheckbox.checked
+
+  const countryInput = hasShippingAddress
+    ? document.getElementById('shipping_country')
+    : document.getElementById('billing_country')
+
+  // Shipping/billing countries can come from a <select> (multiple countries), a hidden <input> (single country),
+  // or can be removed from the page entirely, in which case the shop country is used.
   const country =
-    hasShippingAddress &&
-    // Shipping country input is either a <select> (multiple countries) or a hidden <input> (single country)
-    (shippingCountryInput instanceof HTMLSelectElement ||
-      shippingCountryInput instanceof HTMLInputElement)
-      ? shippingCountryInput.value
-      : billingCountryInput.value
+    countryInput instanceof HTMLSelectElement || countryInput instanceof HTMLInputElement
+      ? countryInput.value
+      : shopCountry
   if (country !== 'NL') {
     return
   }
 
-  const postalCode = parsePostalCode(
-    hasShippingAddress && shippingPostalCodeInput instanceof HTMLInputElement
-      ? shippingPostalCodeInput.value
-      : billingPostalCodeInput.value
-  )
+  const postalCodeInput = hasShippingAddress
+    ? document.getElementById('shipping_postcode')
+    : document.getElementById('billing_postcode')
+  if (!(postalCodeInput instanceof HTMLInputElement)) {
+    console.error('[Boxo Return] Could not get postal code input')
+    return
+  }
+
+  const postalCode = parsePostalCode(postalCodeInput.value)
   if (!postalCode) {
     return
   }
