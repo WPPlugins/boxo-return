@@ -1,7 +1,7 @@
 <?php
 /*
 * Plugin Name: BOXO Return
-* Version: 0.0.14
+* Version: 0.0.15
 * Description: Allows customers to select Boxo during checkout.
 * Author: Boxo
 * Author URI: https://www.boxo.nu
@@ -24,7 +24,7 @@ if (is_admin()) {
     include plugin_dir_path(__FILE__) . 'admin/settings.php';
     include plugin_dir_path(__FILE__) . 'admin/order.php';
 }
-include plugin_dir_path(__FILE__) . 'public/checkout.php';
+include plugin_dir_path(__FILE__) . 'checkout/checkout.php';
 
 // Boxo plugin is incompatible with Checkout Blocks
 add_action('before_woocommerce_init', function () {

@@ -90,7 +90,7 @@ const applyState = () => {
 }
 
 /**
- * Use the Boxo Return API to check whether Boxo is available for a postal code.
+ * Check whether Boxo is available for a postal code.
  * @param {string} postalCode
  */
 const isBoxoAvailable = async (postalCode) => {
@@ -184,6 +184,7 @@ const init = () => {
     // Because this resets the boxo container in the order review, we need to reapply the previous state.
     $(document.body).on('updated_checkout', applyState)
   })
+  console.info('[Boxo Return] Ready')
 }
 
 if (document.readyState !== 'loading') {

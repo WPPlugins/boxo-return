@@ -46,6 +46,18 @@ if (!class_exists('Boxo_Settings')) {
                     'class' => 'boxo_row',
                 ]
             );
+
+            add_settings_field(
+                'info_url',
+                'URL to information page (optional)',
+                'Boxo_Settings::add_info_url_field',
+                'boxo',
+                'section',
+                [
+                    'label_for' => 'boxo_info-url-input',
+                    'class' => 'boxo_row',
+                ]
+            );
         }
         public static function add_section_header() {
             // Empty but required
@@ -60,6 +72,12 @@ if (!class_exists('Boxo_Settings')) {
             $value = Boxo_Options::deposit_cents();
         ?>
             <input id="boxo_deposit-cents-input" name="boxo_options[deposit_cents]" type="number" min="0" max="10000" value="<?php echo esc_attr($value) ?>">
+        <?php
+        }
+        public static function add_info_url_field() {
+            $value = Boxo_Options::info_url();
+        ?>
+            <input id="boxo_info-url-input" class="regular-text" name="boxo_options[info_url]" type="url" value="<?php echo esc_attr($value) ?>">
 <?php
         }
     }

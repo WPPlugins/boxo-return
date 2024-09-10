@@ -8,7 +8,8 @@ if (!class_exists('Boxo_Options')) {
     class Boxo_Options {
         private const DEFAULT_OPTIONS = [
             'api_key' => '',
-            'deposit_cents' => 395
+            'deposit_cents' => 395,
+            'info_url' => ''
         ];
 
         private static function options() {
@@ -21,6 +22,13 @@ if (!class_exists('Boxo_Options')) {
 
         public static function deposit_cents() {
             return self::options()["deposit_cents"];
+        }
+
+        public static function info_url() {
+            if (isset(self::options()["info_url"])) {
+                return self::options()["info_url"];
+            }
+            return null;
         }
     }
 }
