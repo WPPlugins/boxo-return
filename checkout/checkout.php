@@ -47,6 +47,7 @@ if (!class_exists('Boxo_Checkout')) {
 
                 .boxo_info_container {
                     /* Reset */
+                    display: inline !important;
                     border: none !important;
                     box-shadow: none !important;
 
@@ -66,6 +67,7 @@ if (!class_exists('Boxo_Checkout')) {
 
                 .boxo_info_icon {
                     /* Reset */
+                    display: inline !important;
                     border: none !important;
                     box-shadow: none !important;
 
