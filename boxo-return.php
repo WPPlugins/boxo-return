@@ -1,7 +1,7 @@
 <?php
 /*
 * Plugin Name: BOXO Return
-* Version: 0.0.16
+* Version: 0.0.17
 * Description: Allows customers to select Boxo during checkout.
 * Author: Boxo
 * Author URI: https://www.boxo.nu

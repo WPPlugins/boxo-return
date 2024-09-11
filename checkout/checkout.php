@@ -86,10 +86,9 @@ if (!class_exists('Boxo_Checkout')) {
                     z-index: 999;
                     position: absolute;
                     top: calc(100% + 8px);
-                    left: 50%;
+                    right: 0;
                     width: max-content;
                     max-width: 360px;
-                    transform: translateX(-50%);
                     border: 1px solid;
                     background-color: white;
                     padding: 16px;
