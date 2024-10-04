@@ -2,7 +2,7 @@
 /*
 * Plugin Name: BOXO Return
 * Version: 0.0.18
-* Description: Allows customers to select Boxo during checkout.
+* Description: Allows customers to select reusable packaging during checkout.
 * Author: Boxo
 * Author URI: https://www.boxo.nu
 * Developer: Boxo
