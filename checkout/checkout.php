@@ -40,17 +40,33 @@ if (!class_exists('Boxo_Checkout')) {
                     display: none;
                 }
 
+                /* Reset */
+                #boxo_container * {
+                    border: none;
+                    box-shadow: none;
+                }
+
                 /* Hide automatically inserted br tags */
                 #boxo_container br {
                     display: none !important;
                 }
 
+                .boxo_option_icon {
+                    display: inline-block;
+                    width: 22px !important;
+                    height: 22px !important;
+                    vertical-align: text-bottom;
+                }
+
+                .boxo_option_icon svg {
+                    display: block !important;
+                    width: 100% !important;
+                    height: 100% !important;
+                }
+
                 .boxo_info_container {
                     /* Reset */
                     display: inline !important;
-                    border: none !important;
-                    box-shadow: none !important;
-
                     position: relative;
                 }
 
@@ -66,12 +82,16 @@ if (!class_exists('Boxo_Checkout')) {
                 }
 
                 .boxo_info_icon {
-                    /* Reset */
-                    display: inline !important;
-                    border: none !important;
-                    box-shadow: none !important;
+                    display: inline-block;
+                    width: 16px !important;
+                    height: 16px !important;
+                    vertical-align: middle;
+                }
 
-                    width: 16px;
+                .boxo_info_icon svg {
+                    display: block !important;
+                    width: 100% !important;
+                    height: 100% !important;
                 }
 
                 .boxo_info_tooltip {
@@ -90,7 +110,7 @@ if (!class_exists('Boxo_Checkout')) {
                     transform: translateX(33.33%);
                     width: max-content;
                     max-width: 360px;
-                    border: 1px solid;
+                    border: 1px solid black !important;
                     background-color: white;
                     padding: 16px;
                     word-break: keep-all;
@@ -132,11 +152,15 @@ if (!class_exists('Boxo_Checkout')) {
                         <ul id="shipping_method" class="woocommerce-shipping-methods">
                             <li>
                                 <input type="radio" name="boxo_packaging" id="boxo_packaging_true" value="true" class="shipping_method" <?= $value == 'true' ? 'checked' : '' ?> />
-                                <label for="boxo_packaging_true">Herbruikbaar 🌱 (<?= $deposit_formatted ?> statiegeld)
+                                <label for="boxo_packaging_true">Herbruikbaar
+                                    <span class="boxo_option_icon">
+                                        <?= file_get_contents(plugin_dir_path(__FILE__) . 'heart.svg') ?>
+                                    </span>
+                                    (<?= $deposit_formatted ?> statiegeld)
                                     <a class="boxo_info_container" href="<?= $info_url ?>" target="_blank">
-                                        <svg class="boxo_info_icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-                                            <path fill="currentcolor" d="m17.96 24.73 1.8.1v2.52h-7.53v-2.4l1.05-.1c.57-.06.92-.25.92-1.01v-8.8c0-.7-.2-.92-.8-.92l-1.1-.06v-2.63h5.66v13.3zM15.75 4.65c1.4 0 2.4 1.04 2.4 2.37s-1.01 2.32-2.44 2.32c-1.45 0-2.4-.99-2.4-2.32 0-1.32.95-2.37 2.44-2.37zM16 32C7.18 32 0 24.82 0 16S7.18 0 16 0s16 7.18 16 16-7.18 16-16 16zm0-29C8.83 3 3 8.83 3 16s5.83 13 13 13 13-5.83 13-13S23.17 3 16 3z" />
-                                        </svg>
+                                        <span class="boxo_info_icon">
+                                            <?= file_get_contents(plugin_dir_path(__FILE__) . 'info.svg') ?>
+                                        </span>
                                         <div class="boxo_info_tooltip">
                                             We versturen je bestelling in een herbruikbare verzendverpakking. Lever de verpakking in bij een inleverpunt en ontvang direct je statiegeld terug.
                                             Klik op de i voor meer informatie.
@@ -146,7 +170,11 @@ if (!class_exists('Boxo_Checkout')) {
                             </li>
                             <li>
                                 <input type="radio" name="boxo_packaging" id="boxo_packaging_false" value="false" class="shipping_method" <?= $value == 'false' ? 'checked' : '' ?> />
-                                <label for="boxo_packaging_false">Regulier</label>
+                                <label for="boxo_packaging_false">Eenmalig
+                                    <span class="boxo_option_icon">
+                                        <?= file_get_contents(plugin_dir_path(__FILE__) . 'container.svg') ?>
+                                    </span>
+                                </label>
                             </li>
                         </ul>
                     </template>
