@@ -83,8 +83,8 @@ if (!class_exists('Boxo_Checkout')) {
 
                 .boxo_info_icon {
                     display: inline-block;
-                    width: 16px !important;
-                    height: 16px !important;
+                    width: 12px !important;
+                    height: 12px !important;
                     vertical-align: middle;
                 }
 
