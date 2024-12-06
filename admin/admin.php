@@ -25,6 +25,7 @@ if (!class_exists('Boxo_Admin')) {
                 'Boxo_Admin::add_options_page'
             );
         }
+
         public static function add_options_page() {
             if (!current_user_can('manage_options')) {
                 return;
@@ -34,24 +35,26 @@ if (!class_exists('Boxo_Admin')) {
                 add_settings_error('boxo_messages', 'settings_updated', 'Settings saved', 'updated');
             }
             settings_errors('boxo_messages');
-?>
+
+            $title_safe = esc_html(get_admin_page_title());
+            echo <<<HTML
             <div class="wrap">
-                <h1><?php echo esc_html(get_admin_page_title()); ?></h1>
+                <h1>$title_safe</h1>
                 <form action="options.php" method="post">
-                    <?php
-                    settings_fields('boxo');
-                    do_settings_sections('boxo');
-                    submit_button('Save');
-                    ?>
+            HTML;
+            settings_fields('boxo');
+            do_settings_sections('boxo');
+            submit_button('Save');
+            echo <<<HTML
                 </form>
             </div>
-<?php
+            HTML;
         }
 
         public static function add_settings_link($links) {
             $url = admin_url('admin.php?page=boxo-return');
             $action_links = array(
-                'settings' => '<a href="' . $url . '">Settings</a>',
+                'settings' => '<a href="' . esc_url($url) . '">Settings</a>',
             );
             return array_merge($action_links, $links);
         }

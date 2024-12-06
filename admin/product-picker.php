@@ -1,0 +1,102 @@
+<?php
+if (!defined('ABSPATH')) {
+    // Exit if accessed directly
+    exit;
+}
+
+if (!class_exists('Boxo_ProductPicker')) {
+    class Boxo_ProductPicker {
+        /**
+         * Renders a product picker. 
+         * 
+         * The product picker can be used as a form element with the given name. 
+         * The value of the input is a comma-separated list of product IDs. 
+         * Missing or duplicate products are removed.
+         * 
+         * @param string $name Name used for the form element.
+         * @param string $value Initial value of the picker.
+         * @return string HTML for the picker.
+         */
+        public static function render($name, $value) {
+            $initial_products = [];
+            $ids = array_unique(explode(',', $value));
+            foreach ($ids as $id) {
+                $product = wc_get_product($id);
+                if (!$product) {
+                    continue;
+                }
+                array_push($initial_products, [
+                    'id' => $id,
+                    'title' => $product->get_title(),
+                    'image' => wp_get_attachment_image_src(
+                        $product->get_image_id(),
+                        [30, 30],
+                    )[0],
+                ]);
+            }
+
+            $name_safe = esc_attr($name);
+            $initial_products_json_safe = wc_esc_json(json_encode($initial_products));
+            $ajax_url_safe = esc_js(admin_url('admin-ajax.php'));
+            $nonce_safe = esc_js(wp_create_nonce('boxo'));
+
+            return <<<HTML
+            <div 
+                class="bxpp" 
+                x-data="productPicker(JSON.parse('$initial_products_json_safe'), '$ajax_url_safe', '$nonce_safe')"
+            >
+                <input name="$name_safe" x-bind:value="value()" hidden>
+                <div class="bxpp_search">
+                    <label class="bxpp_search-input-container">
+                    Add a product:
+                    <input
+                        type="search" 
+                        aria-autocomplete="list"
+                        aria-controls="bxpp_$name_safe-search-results"
+                        placeholder="Product title" 
+                        x-model.debounce.300="keyword"
+                    >
+                    </label>
+                    <ul id="bxpp_$name_safe-search-results" class="bxpp_search-results" role="listbox">
+                        <template x-for="product in searchResults">
+                            <!-- Using mousedown instead of click event because of disappearing results element. -->
+                            <li 
+                                class="bxpp_search-result clickable" 
+                                role="option"
+                                x-on:mousedown.capture="handleSearchResultClick(product.id, product.title, product.image)"
+                            >
+                                <img class="bxpp_search-result-image" x-bind:src="product.image">
+                                <span x-text="product.title"></span>
+                            </li>
+                        </template>
+                        <template x-if="!hasSearchResults()">
+                            <li class="bxpp_search-result">No products found.</li>
+                        </template>
+                    </ul>
+                </div>
+                <table class="widefat fixed striped" x-show="hasSelectedProducts()">
+                    <tbody>
+                        <template x-for="product in selectedProducts">
+                            <tr>
+                                <td class="bxpp_selected-product-image-column">
+                                    <img class="bxpp_selected-product-image" x-bind:src="product.image">
+                                </td>
+                                <td x-text="product.title"></td>
+                                <td>
+                                    <button 
+                                        class="button-secondary" 
+                                        type="button" 
+                                        x-on:click="handleRemoveProductClick(product.id)"
+                                    >
+                                        Remove
+                                    </button>
+                                </td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </div>
+            HTML;
+        }
+    }
+}

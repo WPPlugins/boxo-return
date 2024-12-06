@@ -7,6 +7,9 @@ if (!defined('ABSPATH')) {
 // Add settings page
 add_action('admin_init', 'Boxo_Settings::settings_init');
 
+// Add javascript
+add_action('admin_enqueue_scripts', 'Boxo_Settings::enqueue_scripts');
+
 if (!class_exists('Boxo_Settings')) {
     class Boxo_Settings {
         public static function settings_init() {
@@ -58,27 +61,94 @@ if (!class_exists('Boxo_Settings')) {
                     'class' => 'boxo_row',
                 ]
             );
+
+            add_settings_field(
+                'product_allow_mode',
+                'Availability',
+                'Boxo_Settings::add_product_allow_mode_field',
+                'boxo',
+                'section',
+                [
+                    'label_for' => 'boxo_product-allow-mode-select',
+                    'class' => 'boxo_row',
+                ]
+            );
+
+            wp_enqueue_style('boxo_product_picker', plugins_url('product-picker.css', __FILE__));
         }
+
         public static function add_section_header() {
             // Empty but required
         }
+
+
+        public static function enqueue_scripts($hook_suffix) {
+            // Only load on boxo-return admin page.
+            if (!str_contains($hook_suffix, 'boxo-return')) {
+                return;
+            }
+            wp_enqueue_script('boxo_alpine', 'https://cdn.jsdelivr.net/npm/alpinejs@3.14.5/dist/cdn.min.js', null, '3.14.5', true);
+            wp_enqueue_script('boxo_product_picker', plugins_url('product-picker.js', __FILE__));
+        }
+
         public static function add_api_key_field() {
-            $value = Boxo_Options::api_key();
-?>
-            <input id="boxo_api-key-input" class="regular-text" name="boxo_options[api_key]" type="password" value="<?php echo esc_attr($value) ?>">
-        <?php
+            $value_safe = esc_attr(Boxo_Options::api_key());
+            // The actual API key needs to be present in this input, so that it will not be cleared from storage on save.
+            echo <<<HTML
+            <input id="boxo_api-key-input" class="regular-text" name="boxo_options[api_key]" type="password" value="$value_safe">
+            HTML;
         }
+
         public static function add_deposit_cents_field() {
-            $value = Boxo_Options::deposit_cents();
-        ?>
-            <input id="boxo_deposit-cents-input" name="boxo_options[deposit_cents]" type="number" min="0" max="10000" value="<?php echo esc_attr($value) ?>">
-        <?php
+            $value_safe = esc_attr(Boxo_Options::deposit_cents());
+            echo <<<HTML
+            <input id="boxo_deposit-cents-input" name="boxo_options[deposit_cents]" type="number" min="0" max="10000" value="$value_safe">
+            HTML;
         }
+
         public static function add_info_url_field() {
-            $value = Boxo_Options::info_url();
-        ?>
-            <input id="boxo_info-url-input" class="regular-text" name="boxo_options[info_url]" type="url" value="<?php echo esc_attr($value) ?>">
-<?php
+            $value_safe = esc_attr(Boxo_Options::info_url());
+            echo <<<HTML
+            <input id="boxo_info-url-input" class="regular-text" name="boxo_options[info_url]" type="url" value="$value_safe">
+            HTML;
+        }
+
+        public static function add_product_allow_mode_field() {
+            $value_safe = esc_attr(Boxo_Options::product_allow_mode());
+            $all_safe = Boxo_Options::PRODUCT_ALLOW_MODE_ALL;
+            $all_except_excluded_safe = Boxo_Options::PRODUCT_ALLOW_MODE_ALL_EXCEPT_EXCLUDED;
+            $included_only_safe = Boxo_Options::PRODUCT_ALLOW_MODE_INCLUDED_ONLY;
+
+            $excluded_product_picker = Boxo_ProductPicker::render(
+                'boxo_options[excluded_product_ids]',
+                Boxo_Options::excluded_product_ids()
+            );
+
+            $included_product_picker = Boxo_ProductPicker::render(
+                'boxo_options[included_product_ids]',
+                Boxo_Options::included_product_ids()
+            );
+
+            echo <<<HTML
+            <div x-data="{allowMode: '$value_safe'}" style="display: flex; flex-direction: column; gap: 20px;">
+                <select 
+                    id="boxo_product-allow-mode-select" 
+                    name="boxo_options[product_allow_mode]" 
+                    class="regular-text"
+                    x-model="allowMode">
+                    <option value="$all_safe">All products</option>
+                    <option value="$all_except_excluded_safe">All products except:</option>
+                    <option value="$included_only_safe">Only these products:</option>
+                </select>
+                <!-- Using x-show instead of x-if, so that invisible settings are not cleared on save. -->
+                <div x-show="allowMode === '$all_except_excluded_safe'">
+                    $excluded_product_picker
+                </div>
+                <div x-show="allowMode === '$included_only_safe'">
+                    $included_product_picker
+                </div>
+            </div>
+            HTML;
         }
     }
 }

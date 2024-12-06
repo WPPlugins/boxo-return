@@ -1,0 +1,79 @@
+document.addEventListener('alpine:init', () => {
+  /**
+   * @param {{id: string; title: string, image: string}[]} initialProducts
+   * @param {string} ajaxUrl
+   * @param {string} nonce
+   */
+  const productPicker = (initialProducts, ajaxUrl, nonce) => ({
+    init() {
+      this.searchProducts()
+      // @ts-ignore: no Alpine types.
+      this.$watch('keyword', (val) => this.searchProducts(val))
+    },
+
+    // State:
+    selectedProducts: initialProducts,
+    keyword: '',
+    searchResults: [],
+
+    // Derived state:
+    value() {
+      return this.selectedProducts.map((p) => p.id).join(',')
+    },
+    hasSelectedProducts() {
+      return this.selectedProducts.length > 0
+    },
+    hasSearchResults() {
+      return this.searchResults.length > 0
+    },
+
+    // Methods:
+    async searchProducts() {
+      const params = new URLSearchParams({
+        action: 'boxo_product_search',
+        _ajax_nonce: nonce,
+        keyword: this.keyword,
+        skip: this.selectedProducts.map((p) => p.id).join(',')
+      })
+
+      const res = await fetch(ajaxUrl + '?' + params.toString())
+      if (!res.ok) {
+        console.error('[Boxo Return] Search products: ' + res.status + ' ' + res.statusText)
+        this.searchResults = []
+        return
+      }
+
+      this.searchResults = await res.json()
+    },
+
+    /**
+     * @param {string} id
+     * @param {string} title
+     * @param {string} image
+     */
+    handleSearchResultClick(id, title, image) {
+      this.selectedProducts.unshift({id, title, image})
+      if (this.keyword) {
+        // Clear keyword, which triggers a new blank search automatically.
+        this.keyword = ''
+        return
+      }
+      // If keyword was already blank, trigger a new blank search manually.
+      this.searchProducts()
+    },
+
+    /**
+     * @param {string} id
+     */
+    handleRemoveProductClick(id) {
+      this.selectedProducts.splice(
+        this.selectedProducts.findIndex((p) => p.id === id),
+        1
+      )
+      this.searchProducts()
+    }
+  })
+
+  // @ts-ignore: no Alpine types.
+  window.Alpine.data('productPicker', productPicker)
+})

@@ -10,8 +10,11 @@ add_action('woocommerce_admin_order_data_after_shipping_address', 'Boxo_Order::s
 if (!class_exists('Boxo_Order')) {
     class Boxo_Order {
         public static function show_order_meta($order) {
-            $result = $order->get_meta('boxo_packaging', true) == 'true' ? "🔄 Herbruikbare verzendverpakking" : "Eenmalige verzendverpakking";
-            echo '<h3>' . htmlspecialchars('Verpakking') . '</h3><br>' . $result;
+            $type_safe = esc_html($order->get_meta('boxo_packaging', true) == 'true' ? "🔄 Herbruikbare verzendverpakking" : "Eenmalige verzendverpakking");
+            echo <<<HTML
+            <h3>Verpakking</h3><br>
+            $type_safe
+            HTML;
         }
     }
 }

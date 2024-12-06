@@ -5,9 +5,9 @@ if (!(serverData instanceof HTMLDivElement)) {
   throw new Error('[Boxo Return] Could not get server data')
 }
 
-const serviceAvailableUrl = serverData.getAttribute('data-service-available-url')
-if (!serviceAvailableUrl) {
-  throw new Error('[Boxo Return] Could not get service available URL')
+const boxoAvailableUrl = serverData.getAttribute('data-boxo-available-url')
+if (!boxoAvailableUrl) {
+  throw new Error('[Boxo Return] Could not get Boxo available URL')
 }
 
 const shopCountry = serverData.getAttribute('data-shop-country')
@@ -90,12 +90,12 @@ const applyState = () => {
 }
 
 /**
- * Check whether Boxo is available for a postal code.
+ * Check whether Boxo is available for the current cart contents and a postal code.
  * @param {string} postalCode
  */
 const isBoxoAvailable = async (postalCode) => {
   try {
-    const url = new URL(serviceAvailableUrl)
+    const url = new URL(boxoAvailableUrl)
     url.searchParams.set('postal_code', postalCode)
 
     const res = await fetch(url.toString())

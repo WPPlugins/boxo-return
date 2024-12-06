@@ -34,10 +34,12 @@ if (!class_exists('Boxo_Checkout')) {
         public static function add_styles() {
             if (!Boxo_Checkout::should_load()) {
                 return;
-            } ?>
+            }
+
+            echo <<<HTML
             <style>
                 #boxo_container:not([data-visible]) {
-                    display: none;
+                    display: none; 
                 }
 
                 /* Reset */
@@ -119,7 +121,7 @@ if (!class_exists('Boxo_Checkout')) {
                     transition: visibility .2s, opacity .2s;
                 }
             </style>
-        <?php
+            HTML;
         }
 
         public static function enqueue_scripts() {
@@ -134,15 +136,24 @@ if (!class_exists('Boxo_Checkout')) {
                 return;
             }
 
-            $deposit_formatted = '€' . number_format(Boxo_Options::deposit_cents() / 100, 2, ',', '.');
+            $boxo_available_url_safe = esc_url(rest_url('boxo/available'));
+            $info_url_safe = esc_url(Boxo_Options::info_url() ?: self::DEFAULT_INFO_URL);
+
+            $shop_country_safe = esc_attr(WC()->countries->get_base_country());
             $value = WC()->checkout->get_value('boxo_packaging');
-            $shop_country = WC()->countries->get_base_country();
-            $info_url = Boxo_Options::info_url() ?: self::DEFAULT_INFO_URL;
+            $true_checked_attr_safe = esc_attr($value === 'true' ? 'checked' : '');
+            $false_checked_attr_safe = esc_attr($value === 'false' ? 'checked' : '');
+
+            $heart_icon_safe = file_get_contents(plugin_dir_path(__FILE__) . 'heart.svg');
+            $info_icon_safe = file_get_contents(plugin_dir_path(__FILE__) . 'info.svg');
+            $trash_icon_safe = file_get_contents(plugin_dir_path(__FILE__) . 'trash.svg');
+
+            $deposit_formatted_safe = esc_html('€' . number_format(Boxo_Options::deposit_cents() / 100, 2, ',', '.'));
 
             // The HTML for the input elements is based on the HTML for standard shipping inputs in WooCommerce.
             // A hidden input shows whether Boxo is available so that validation can run accordingly.
-        ?>
-            <div id="boxo-data" data-service-available-url="<?= rest_url('boxo/service-available') ?>" data-shop-country="<?= $shop_country ?>" style="display: none;"></div>
+            echo <<<HTML
+            <div id="boxo-data" data-boxo-available-url="$boxo_available_url_safe" data-shop-country="$shop_country_safe" style="display: none;"></div>
             <tr id="boxo_container" class="woocommerce-shipping-totals shipping">
                 <th>Verzendverpakking</th>
                 <td data-title="Verzendverpakking">
@@ -151,36 +162,30 @@ if (!class_exists('Boxo_Checkout')) {
                         <input type="hidden" name="boxo_available" value="true">
                         <ul id="shipping_method" class="woocommerce-shipping-methods">
                             <li>
-                                <input type="radio" name="boxo_packaging" id="boxo_packaging_true" value="true" class="shipping_method" <?= $value == 'true' ? 'checked' : '' ?> />
+                                <input type="radio" name="boxo_packaging" id="boxo_packaging_true" value="true" class="shipping_method" $true_checked_attr_safe />
                                 <label for="boxo_packaging_true">Herbruikbaar
-                                    <span class="boxo_option_icon">
-                                        <?= file_get_contents(plugin_dir_path(__FILE__) . 'heart.svg') ?>
-                                    </span>
-                                    (<?= $deposit_formatted ?> statiegeld)
-                                    <a class="boxo_info_container" href="<?= $info_url ?>" target="_blank">
-                                        <span class="boxo_info_icon">
-                                            <?= file_get_contents(plugin_dir_path(__FILE__) . 'info.svg') ?>
-                                        </span>
+                                    <span class="boxo_option_icon">$heart_icon_safe</span> 
+                                    ($deposit_formatted_safe statiegeld)
+                                    <a class="boxo_info_container" href="$info_url_safe" target="_blank">
+                                        <span class="boxo_info_icon">$info_icon_safe</span>
                                         <div class="boxo_info_tooltip">
                                             We versturen je bestelling in een herbruikbare verzendverpakking. Lever de verpakking in bij een inleverpunt en ontvang direct je statiegeld terug.
-                                            Klik op de i voor meer informatie.
+                                            Klik voor meer informatie.
                                         </div>
                                     </a>
                                 </label>
                             </li>
                             <li>
-                                <input type="radio" name="boxo_packaging" id="boxo_packaging_false" value="false" class="shipping_method" <?= $value == 'false' ? 'checked' : '' ?> />
+                                <input type="radio" name="boxo_packaging" id="boxo_packaging_false" value="false" class="shipping_method" $false_checked_attr_safe />
                                 <label for="boxo_packaging_false">Eenmalig
-                                    <span class="boxo_option_icon">
-                                        <?= file_get_contents(plugin_dir_path(__FILE__) . 'container.svg') ?>
-                                    </span>
+                                    <span class="boxo_option_icon">$trash_icon_safe</span>
                                 </label>
                             </li>
                         </ul>
                     </template>
                 </td>
             </tr>
-<?php
+            HTML;
         }
 
         public static function add_deposit_fee() {

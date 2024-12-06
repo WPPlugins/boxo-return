@@ -12,15 +12,48 @@ if (!class_exists('Boxo_Api')) {
             $this->boxo_return_base_url = $boxo_return_base_url;
         }
 
-        public function add_service_available_endpoint() {
-            register_rest_route('boxo', '/service-available', array(
+        public function add_boxo_available_endpoint() {
+            register_rest_route('boxo', '/available', array(
                 'methods' => WP_REST_Server::READABLE,
-                'callback' => [$this, 'handle_service_available'],
+                'callback' => [$this, 'handle_boxo_available'],
                 'permission_callback' => [$this, 'has_permission'],
             ));
         }
 
-        public function handle_service_available($req) {
+        /**
+         * Checks whether Boxo is available for the current order.
+         * 
+         * Checks whether: 
+         * - Cart contents allows Boxo;
+         * - Service is available for the submitted postal code.
+         * 
+         * Cart content is checked here rather than while rendering the checkout page, because upsell might be added during checkout,
+         * changing the contents of the cart.
+         */
+        // 
+        public function handle_boxo_available($req) {
+            $allow_mode = Boxo_Options::product_allow_mode();
+
+            if ($allow_mode === Boxo_Options::PRODUCT_ALLOW_MODE_ALL_EXCEPT_EXCLUDED) {
+                $excluded = explode(',', Boxo_Options::excluded_product_ids());
+                $cart_contents = WC()->cart->cart_contents;
+                foreach ($cart_contents as $item) {
+                    if (in_array($item['product_id'], $excluded)) {
+                        return ['available' => false];
+                    }
+                }
+            }
+
+            if ($allow_mode === Boxo_Options::PRODUCT_ALLOW_MODE_INCLUDED_ONLY) {
+                $included = explode(',', Boxo_Options::included_product_ids());
+                $cart_contents = WC()->cart->cart_contents;
+                foreach ($cart_contents as $item) {
+                    if (!in_array($item['product_id'], $included)) {
+                        return ['available' => false];
+                    }
+                }
+            }
+
             $postal_code = $req['postal_code'];
             if (!$postal_code) {
                 $res = rest_ensure_response('Missing query param: postal_code');
@@ -83,4 +116,4 @@ if (!class_exists('Boxo_Api')) {
 $boxo_api = new Boxo_Api(defined('BOXO_RETURN_BASE_URL') ? BOXO_RETURN_BASE_URL : 'https://api.boxo.nu');
 
 // Add API endpoint
-add_action('rest_api_init', [$boxo_api, 'add_service_available_endpoint']);
+add_action('rest_api_init', [$boxo_api, 'add_boxo_available_endpoint']);

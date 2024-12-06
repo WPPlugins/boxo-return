@@ -19,10 +19,12 @@ if (!defined('ABSPATH')) {
 
 include plugin_dir_path(__FILE__) . 'includes/options.php';
 include plugin_dir_path(__FILE__) . 'includes/api.php';
+include plugin_dir_path(__FILE__) . 'includes/ajax.php';
 if (is_admin()) {
     include plugin_dir_path(__FILE__) . 'admin/admin.php';
     include plugin_dir_path(__FILE__) . 'admin/settings.php';
     include plugin_dir_path(__FILE__) . 'admin/order.php';
+    include plugin_dir_path(__FILE__) . 'admin/product-picker.php';
 }
 include plugin_dir_path(__FILE__) . 'checkout/checkout.php';
 
