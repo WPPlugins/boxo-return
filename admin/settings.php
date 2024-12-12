@@ -10,6 +10,12 @@ add_action('admin_init', 'Boxo_Settings::settings_init');
 // Add javascript
 add_action('admin_enqueue_scripts', 'Boxo_Settings::enqueue_scripts');
 
+// When saving, make sure checkbox input is saved as boolean
+add_filter('pre_update_option_boxo_options', function ($val) {
+    $val['disposable_fee_enabled'] = isset($val['disposable_fee_enabled']) ? true : false;
+    return $val;
+}, 10, 1);
+
 if (!class_exists('Boxo_Settings')) {
     class Boxo_Settings {
         public static function settings_init() {
@@ -46,6 +52,18 @@ if (!class_exists('Boxo_Settings')) {
                 'section',
                 [
                     'label_for' => 'boxo_deposit-cents-input',
+                    'class' => 'boxo_row',
+                ]
+            );
+
+            add_settings_field(
+                'disposable_fee_enabled',
+                'Disposable packaging fee',
+                'Boxo_Settings::add_disposable_fee_enabled_field',
+                'boxo',
+                'section',
+                [
+                    'label_for' => 'boxo_disposable-fee-enabled-input',
                     'class' => 'boxo_row',
                 ]
             );
@@ -106,6 +124,40 @@ if (!class_exists('Boxo_Settings')) {
             HTML;
         }
 
+        public static function add_disposable_fee_enabled_field() {
+            $enabled = Boxo_Options::disposable_fee_enabled();
+            $checked_attb_safe = $enabled ? 'checked' : '';
+            $enabled_safe = $enabled ? 'true' : 'false';
+            $fee_safe = esc_attr(Boxo_Options::disposable_fee_cents());
+            echo <<<HTML
+            <div 
+                x-data="{enabled: $enabled_safe}" 
+                style="display: flex; flex-direction: column; gap: 20px;">
+                <label>
+                    <input 
+                        id="boxo_disposable-fee-enabled-input" 
+                        name="boxo_options[disposable_fee_enabled]" 
+                        type="checkbox" 
+                        $checked_attb_safe
+                        x-model="enabled"
+                    >
+                    Charge fee for disposable packaging
+                </label>
+                <!-- Using x-show instead of x-if, so that invisible settings are not cleared on save. -->
+                <label x-show="enabled">
+                    Fee in cents: 
+                    <input 
+                        name="boxo_options[disposable_fee_cents]" 
+                        type="number" 
+                        min="0" 
+                        max="10000" 
+                        value="$fee_safe"
+                    >
+                </label>
+            </div>
+            HTML;
+        }
+
         public static function add_info_url_field() {
             $value_safe = esc_attr(Boxo_Options::info_url());
             echo <<<HTML
@@ -114,10 +166,17 @@ if (!class_exists('Boxo_Settings')) {
         }
 
         public static function add_product_allow_mode_field() {
-            $value_safe = esc_attr(Boxo_Options::product_allow_mode());
+            $allow_mode = esc_attr(Boxo_Options::product_allow_mode());
+
             $all_safe = Boxo_Options::PRODUCT_ALLOW_MODE_ALL;
             $all_except_excluded_safe = Boxo_Options::PRODUCT_ALLOW_MODE_ALL_EXCEPT_EXCLUDED;
             $included_only_safe = Boxo_Options::PRODUCT_ALLOW_MODE_INCLUDED_ONLY;
+
+            $all_selected_attb_safe = $allow_mode == Boxo_Options::PRODUCT_ALLOW_MODE_ALL ? 'selected' : '';
+            $all_except_excluded_selected_attb_safe = $allow_mode == Boxo_Options::PRODUCT_ALLOW_MODE_ALL_EXCEPT_EXCLUDED ? 'selected' : '';
+            $included_only_selected_attb_safe = $allow_mode == Boxo_Options::PRODUCT_ALLOW_MODE_INCLUDED_ONLY ? 'selected' : '';
+
+            $allow_mode_safe = esc_attr($allow_mode);
 
             $excluded_product_picker = Boxo_ProductPicker::render(
                 'boxo_options[excluded_product_ids]',
@@ -130,15 +189,15 @@ if (!class_exists('Boxo_Settings')) {
             );
 
             echo <<<HTML
-            <div x-data="{allowMode: '$value_safe'}" style="display: flex; flex-direction: column; gap: 20px;">
+            <div x-data="{allowMode: '$allow_mode_safe'}" style="display: flex; flex-direction: column; gap: 20px;">
                 <select 
                     id="boxo_product-allow-mode-select" 
                     name="boxo_options[product_allow_mode]" 
                     class="regular-text"
                     x-model="allowMode">
-                    <option value="$all_safe">All products</option>
-                    <option value="$all_except_excluded_safe">All products except:</option>
-                    <option value="$included_only_safe">Only these products:</option>
+                    <option value="$all_safe" $all_selected_attb_safe>All products</option>
+                    <option value="$all_except_excluded_safe" $all_except_excluded_selected_attb_safe>All products except:</option>
+                    <option value="$included_only_safe" $included_only_selected_attb_safe>Only these products:</option>
                 </select>
                 <!-- Using x-show instead of x-if, so that invisible settings are not cleared on save. -->
                 <div x-show="allowMode === '$all_except_excluded_safe'">

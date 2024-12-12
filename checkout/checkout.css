@@ -1,0 +1,82 @@
+#boxo_container:not([data-visible]) {
+  display: none;
+}
+
+/* Reset */
+#boxo_container * {
+  border: none;
+  box-shadow: none;
+}
+
+/* Hide automatically inserted br tags */
+#boxo_container br {
+  display: none !important;
+}
+
+.boxo_option_icon {
+  display: inline-block;
+  width: 22px !important;
+  height: 22px !important;
+  vertical-align: text-bottom;
+}
+
+.boxo_option_icon svg {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.boxo_info_container {
+  /* Reset */
+  display: inline !important;
+  position: relative;
+}
+
+.boxo_info_container,
+.boxo_info_container * {
+  /* Reset */
+  color: inherit !important;
+}
+
+.boxo_info_container:hover .boxo_info_tooltip {
+  visibility: visible;
+  opacity: 1;
+}
+
+.boxo_info_icon {
+  display: inline-block;
+  width: 12px !important;
+  height: 12px !important;
+  vertical-align: middle;
+}
+
+.boxo_info_icon svg {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.boxo_info_tooltip {
+  /* Reset */
+  white-space: normal;
+  text-align: left;
+  text-indent: initial;
+  font-weight: normal;
+  font-style: normal;
+  text-transform: none;
+
+  z-index: 999;
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  transform: translateX(33.33%);
+  width: max-content;
+  max-width: 360px;
+  border: 1px solid black !important;
+  background-color: white;
+  padding: 16px;
+  word-break: keep-all;
+  visibility: hidden;
+  opacity: 0;
+  transition: visibility 0.2s, opacity 0.2s;
+}

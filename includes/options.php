@@ -13,6 +13,8 @@ if (!class_exists('Boxo_Options')) {
         private const DEFAULT_OPTIONS = [
             'api_key' => '',
             'deposit_cents' => 395,
+            'disposable_fee_enabled' => false,
+            'disposable_fee_cents' => 0,
             'info_url' => '',
             'product_allow_mode' => self::PRODUCT_ALLOW_MODE_ALL,
             'excluded_product_ids' => '',
@@ -39,6 +41,20 @@ if (!class_exists('Boxo_Options')) {
          */
         public static function deposit_cents() {
             return self::option("deposit_cents");
+        }
+
+        /**
+         * @return bool Whether a fee should be charged for disposable packaging.
+         */
+        public static function disposable_fee_enabled() {
+            return self::option("disposable_fee_enabled");
+        }
+
+        /**
+         * @return bool Optional fee for disposable packaging in cents.
+         */
+        public static function disposable_fee_cents() {
+            return self::option("disposable_fee_cents");
         }
 
         /**
