@@ -49,9 +49,9 @@ if (!class_exists('Boxo_Checkout')) {
             $true_checked_attr_safe = esc_attr($value === 'true' ? 'checked' : '');
             $false_checked_attr_safe = esc_attr($value === 'false' ? 'checked' : '');
 
-            $heart_icon_safe = file_get_contents(plugin_dir_path(__FILE__) . 'heart.svg');
-            $info_icon_safe = file_get_contents(plugin_dir_path(__FILE__) . 'info.svg');
-            $trash_icon_safe = file_get_contents(plugin_dir_path(__FILE__) . 'trash.svg');
+            $heart_icon_safe = file_get_contents(WP_PLUGIN_DIR . '/boxo-return/icons/heart.svg');
+            $info_icon_safe = file_get_contents(WP_PLUGIN_DIR . '/boxo-return/icons/info.svg');
+            $trash_icon_safe = file_get_contents(WP_PLUGIN_DIR . '/boxo-return/icons/trash.svg');
 
             $deposit_formatted_safe = esc_html('(€' . number_format(Boxo_Options::deposit_cents() / 100, 2, ',', '.') . ' statiegeld)');
             $disposable_fee_formatted_safe = Boxo_Options::disposable_fee_enabled() ? esc_html('(€' . number_format(Boxo_Options::disposable_fee_cents() / 100, 2, ',', '.') . ')') : '';

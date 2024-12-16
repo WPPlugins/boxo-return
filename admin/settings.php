@@ -5,7 +5,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Add settings page
-add_action('admin_init', 'Boxo_Settings::settings_init');
+add_action('admin_init', 'Boxo_Settings::init');
 
 // Add javascript
 add_action('admin_enqueue_scripts', 'Boxo_Settings::enqueue_scripts');
@@ -18,7 +18,7 @@ add_filter('pre_update_option_boxo_options', function ($val) {
 
 if (!class_exists('Boxo_Settings')) {
     class Boxo_Settings {
-        public static function settings_init() {
+        public static function init() {
             if (!current_user_can('manage_options')) {
                 return;
             }
@@ -93,6 +93,7 @@ if (!class_exists('Boxo_Settings')) {
             );
 
             wp_enqueue_style('boxo_product_picker', plugins_url('product-picker.css', __FILE__));
+            wp_enqueue_style('boxo_settings', plugins_url('settings.css', __FILE__));
         }
 
         public static function add_section_header() {
@@ -105,7 +106,7 @@ if (!class_exists('Boxo_Settings')) {
             if (!str_contains($hook_suffix, 'boxo-return')) {
                 return;
             }
-            wp_enqueue_script('boxo_alpine', 'https://cdn.jsdelivr.net/npm/alpinejs@3.14.5/dist/cdn.min.js', null, '3.14.5', true);
+            wp_enqueue_script('alpine', 'https://cdn.jsdelivr.net/npm/alpinejs@3.14.5/dist/cdn.min.js', null, '3.14.5', true);
             wp_enqueue_script('boxo_product_picker', plugins_url('product-picker.js', __FILE__));
         }
 
@@ -130,9 +131,7 @@ if (!class_exists('Boxo_Settings')) {
             $enabled_safe = $enabled ? 'true' : 'false';
             $fee_safe = esc_attr(Boxo_Options::disposable_fee_cents());
             echo <<<HTML
-            <div 
-                x-data="{enabled: $enabled_safe}" 
-                style="display: flex; flex-direction: column; gap: 20px;">
+            <div class="boxo_settings-field" x-data="{enabled: $enabled_safe}">
                 <label>
                     <input 
                         id="boxo_disposable-fee-enabled-input" 
@@ -144,7 +143,7 @@ if (!class_exists('Boxo_Settings')) {
                     Charge fee for disposable packaging
                 </label>
                 <!-- Using x-show instead of x-if, so that invisible settings are not cleared on save. -->
-                <label x-show="enabled">
+                <label x-show="enabled" x-cloak>
                     Fee in cents: 
                     <input 
                         name="boxo_options[disposable_fee_cents]" 
@@ -189,7 +188,7 @@ if (!class_exists('Boxo_Settings')) {
             );
 
             echo <<<HTML
-            <div x-data="{allowMode: '$allow_mode_safe'}" style="display: flex; flex-direction: column; gap: 20px;">
+            <div class="boxo_settings-field" x-data="{allowMode: '$allow_mode_safe'}">
                 <select 
                     id="boxo_product-allow-mode-select" 
                     name="boxo_options[product_allow_mode]" 
@@ -200,10 +199,10 @@ if (!class_exists('Boxo_Settings')) {
                     <option value="$included_only_safe" $included_only_selected_attb_safe>Only these products:</option>
                 </select>
                 <!-- Using x-show instead of x-if, so that invisible settings are not cleared on save. -->
-                <div x-show="allowMode === '$all_except_excluded_safe'">
+                <div x-show="allowMode === '$all_except_excluded_safe'" x-cloak>
                     $excluded_product_picker
                 </div>
-                <div x-show="allowMode === '$included_only_safe'">
+                <div x-show="allowMode === '$included_only_safe'" x-cloak>
                     $included_product_picker
                 </div>
             </div>

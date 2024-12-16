@@ -1,6 +1,6 @@
 document.addEventListener('alpine:init', () => {
   /**
-   * @param {{id: string; title: string, image: string}[]} initialProducts
+   * @param {{id: string; title: string, image: string | null}[]} initialProducts
    * @param {string} ajaxUrl
    * @param {string} nonce
    */

@@ -25,13 +25,15 @@ if (!class_exists('Boxo_ProductPicker')) {
                 if (!$product) {
                     continue;
                 }
+
+                $image = wp_get_attachment_image_src(
+                    $product->get_image_id(),
+                    [30, 30],
+                );
                 array_push($initial_products, [
                     'id' => $id,
                     'title' => $product->get_title(),
-                    'image' => wp_get_attachment_image_src(
-                        $product->get_image_id(),
-                        [30, 30],
-                    )[0],
+                    'image' => $image ? $image[0] : null,
                 ]);
             }
 
@@ -45,7 +47,7 @@ if (!class_exists('Boxo_ProductPicker')) {
                 class="bxpp" 
                 x-data="productPicker(JSON.parse('$initial_products_json_safe'), '$ajax_url_safe', '$nonce_safe')"
             >
-                <input name="$name_safe" x-bind:value="value()" hidden>
+                <input name="$name_safe" value="$value" hidden x-bind:value="value()">
                 <div class="bxpp_search">
                     <label class="bxpp_search-input-container">
                     Add a product:
