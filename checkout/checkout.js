@@ -161,16 +161,14 @@ const handleChange = async () => {
   }
 }
 
-const init = () => {
-  handleChange()
-
+const init = async () => {
   // Must use jQuery for event handlers because propagation of certain events appears to be blocked.
   jQuery(function ($) {
     $(document.body).on(
       'change',
       '#billing_country, #billing_postcode, #shipping_country, #shipping_postcode, #ship-to-different-address-checkbox',
-      () => {
-        handleChange()
+      async () => {
+        await handleChange()
         document.body.dispatchEvent(new Event('update_checkout'))
       }
     )
@@ -184,6 +182,10 @@ const init = () => {
     // Because this resets the boxo container in the order review, we need to reapply the previous state.
     $(document.body).on('updated_checkout', applyState)
   })
+
+  await handleChange()
+  document.body.dispatchEvent(new Event('update_checkout'))
+
   console.info('[Boxo Return] Ready')
 }
 

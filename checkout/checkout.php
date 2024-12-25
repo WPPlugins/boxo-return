@@ -19,7 +19,7 @@ if (!class_exists('Boxo_Checkout')) {
             add_action('woocommerce_review_order_before_shipping', 'Boxo_Checkout::add_packaging_field');
 
             // Add deposit or disposable fee to total price 
-            add_action('woocommerce_cart_calculate_fees', 'Boxo_Checkout::add_fee');
+            add_action('woocommerce_cart_calculate_fees', 'Boxo_Checkout::calculate_fees');
 
             // Validate packaging field on submit 
             add_action('woocommerce_checkout_process', 'Boxo_Checkout::validate_packaging_field');
@@ -45,9 +45,8 @@ if (!class_exists('Boxo_Checkout')) {
             $info_url_safe = esc_url(Boxo_Options::info_url() ?: self::DEFAULT_INFO_URL);
 
             $shop_country_safe = esc_attr(WC()->countries->get_base_country());
-            $value = WC()->checkout->get_value('boxo_packaging');
-            $true_checked_attr_safe = esc_attr($value === 'true' ? 'checked' : '');
-            $false_checked_attr_safe = esc_attr($value === 'false' ? 'checked' : '');
+            $reusable_checked_attr_safe = esc_attr(Boxo_Options::default_packaging() === 'reusable' ? 'checked' : '');
+            $disposable_checked_attr_safe = esc_attr(Boxo_Options::default_packaging() === 'disposable' ? 'checked' : '');
 
             $heart_icon_safe = file_get_contents(WP_PLUGIN_DIR . '/boxo-return/icons/heart.svg');
             $info_icon_safe = file_get_contents(WP_PLUGIN_DIR . '/boxo-return/icons/info.svg');
@@ -68,8 +67,8 @@ if (!class_exists('Boxo_Checkout')) {
                         <input type="hidden" name="boxo_available" value="true">
                         <ul id="shipping_method" class="woocommerce-shipping-methods">
                             <li>
-                                <input type="radio" name="boxo_packaging" id="boxo_packaging_true" value="true" class="shipping_method" $true_checked_attr_safe />
-                                <label for="boxo_packaging_true">
+                                <input type="radio" name="boxo_packaging" id="boxo_packaging_reusable" value="reusable" class="shipping_method" $reusable_checked_attr_safe />
+                                <label for="boxo_packaging_reusable">
                                     Herbruikbaar
                                     <span class="boxo_option_icon">$heart_icon_safe</span> 
                                     $deposit_formatted_safe
@@ -86,12 +85,12 @@ if (!class_exists('Boxo_Checkout')) {
                                 <input 
                                     type="radio" 
                                     name="boxo_packaging" 
-                                    id="boxo_packaging_false" 
-                                    value="false" 
+                                    id="boxo_packaging_disposable" 
+                                    value="disposable" 
                                     class="shipping_method" 
-                                    $false_checked_attr_safe 
+                                    $disposable_checked_attr_safe 
                                 />
-                                <label for="boxo_packaging_false">
+                                <label for="boxo_packaging_disposable">
                                     Eenmalig
                                     <span class="boxo_option_icon">$trash_icon_safe</span>
                                     $disposable_fee_formatted_safe
@@ -104,7 +103,7 @@ if (!class_exists('Boxo_Checkout')) {
             HTML;
         }
 
-        public static function add_fee() {
+        public static function calculate_fees() {
             if (!Boxo_Checkout::should_load() || !$_POST) {
                 return;
             }
@@ -121,7 +120,7 @@ if (!class_exists('Boxo_Checkout')) {
                 return;
             }
 
-            if ($post_data['boxo_packaging'] == 'true') {
+            if ($post_data['boxo_packaging'] === 'reusable') {
                 WC()->cart->add_fee('Statiegeld', Boxo_Options::deposit_cents() / 100);
                 return;
             }
@@ -142,7 +141,7 @@ if (!class_exists('Boxo_Checkout')) {
                 $post_data = $_POST;
             }
 
-            $boxo_available = isset($post_data['boxo_available']) && $post_data['boxo_available'] == "true";
+            $boxo_available = isset($post_data['boxo_available']) && $post_data['boxo_available'] === "true";
             if (!$boxo_available) {
                 return;
             }
@@ -157,11 +156,11 @@ if (!class_exists('Boxo_Checkout')) {
                 return;
             }
 
-            if (!empty($_POST['boxo_packaging'])) {
-                $order = wc_get_order($order_id);
-                $order->update_meta_data('boxo_packaging', sanitize_text_field($_POST['boxo_packaging']));
-                $order->save_meta_data();
-            }
+            $order = wc_get_order($order_id);
+            $boxo_available = !empty($_POST['boxo_packaging']);
+            $boxo_packaging = $boxo_available ? sanitize_text_field($_POST['boxo_packaging']) : 'disposable';
+            $order->update_meta_data('boxo_packaging', $boxo_packaging);
+            $order->save_meta_data();
         }
 
         public static function should_load() {

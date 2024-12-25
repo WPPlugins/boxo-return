@@ -9,12 +9,15 @@ if (!class_exists('Boxo_Options')) {
         public const PRODUCT_ALLOW_MODE_ALL = 'all';
         public const PRODUCT_ALLOW_MODE_ALL_EXCEPT_EXCLUDED = 'all_except_excluded';
         public const PRODUCT_ALLOW_MODE_INCLUDED_ONLY = 'included_only';
+        public const DEFAULT_PACKAGING_REUSABLE = 'reusable';
+        public const DEFAULT_PACKAGING_DISPOSABLE = 'disposable';
 
         private const DEFAULT_OPTIONS = [
             'api_key' => '',
             'deposit_cents' => 395,
             'disposable_fee_enabled' => false,
-            'disposable_fee_cents' => 0,
+            'disposable_fee_cents' => 25,
+            'default_packaging' => self::DEFAULT_PACKAGING_REUSABLE,
             'info_url' => '',
             'product_allow_mode' => self::PRODUCT_ALLOW_MODE_ALL,
             'excluded_product_ids' => '',
@@ -84,6 +87,13 @@ if (!class_exists('Boxo_Options')) {
          */
         public static function included_product_ids() {
             return self::option("included_product_ids");
+        }
+
+        /**
+         * @return string Default packaging selected in checkout. 
+         */
+        public static function default_packaging() {
+            return self::option("default_packaging");
         }
     }
 }

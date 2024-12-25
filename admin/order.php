@@ -17,10 +17,15 @@ if (!class_exists('Boxo_Order')) {
         }
 
         public static function show_order_meta($order) {
-            echo "<h3>Verpakking</h3><br>";
-            if ($order->get_meta('boxo_packaging', true)) {
+            $packaging = $order->get_meta('boxo_packaging', true);
+
+            if (
+                $packaging === 'reusable'
+                || $packaging === 'true' // Added for backwards compatibility, can be removed at a later moment.
+            ) {
                 $heart_icon_safe = file_get_contents(WP_PLUGIN_DIR . '/boxo-return/icons/heart.svg');
                 echo <<<HTML
+                <h3>Verpakking</h3><br>
                 <div class="boxo_packaging-info">
                     <span class="boxo_packaging-icon">$heart_icon_safe</span> 
                     Herbruikbare verzendverpakking
@@ -28,7 +33,19 @@ if (!class_exists('Boxo_Order')) {
                 HTML;
                 return;
             }
-            echo 'Eenmalige verzendverpakking';
+
+            if (
+                $packaging === 'disposable'
+                || $packaging === 'false' // Added for backwards compatibility, can be removed at a later moment.
+            ) {
+                echo <<<HTML
+                <h3>Verpakking</h3><br>
+                Eenmalige verzendverpakking
+                HTML;
+                return;
+            }
+
+            // If the order was placed when Boxo Return was not active, do not echo anything.
         }
     }
 }

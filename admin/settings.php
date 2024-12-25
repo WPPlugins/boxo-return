@@ -69,6 +69,18 @@ if (!class_exists('Boxo_Settings')) {
             );
 
             add_settings_field(
+                'default_packaging',
+                'Default packaging',
+                'Boxo_Settings::add_default_packaging_field',
+                'boxo',
+                'section',
+                [
+                    'label_for' => 'boxo_default-packaging-select',
+                    'class' => 'boxo_row',
+                ]
+            );
+
+            add_settings_field(
                 'info_url',
                 'URL to information page (optional)',
                 'Boxo_Settings::add_info_url_field',
@@ -157,6 +169,27 @@ if (!class_exists('Boxo_Settings')) {
             HTML;
         }
 
+        public static function add_default_packaging_field() {
+            $default_packaging = Boxo_Options::default_packaging();
+
+            $reusable_safe = Boxo_Options::DEFAULT_PACKAGING_REUSABLE;
+            $disposable_safe = Boxo_Options::DEFAULT_PACKAGING_DISPOSABLE;
+
+            $reusable_selected_attb_safe = $default_packaging == Boxo_Options::DEFAULT_PACKAGING_REUSABLE ? 'selected' : '';
+            $disposable_selected_attb_safe = $default_packaging == Boxo_Options::DEFAULT_PACKAGING_DISPOSABLE ? 'selected' : '';
+
+            echo <<<HTML
+                <select 
+                    id="boxo_default-packaging-select" 
+                    name="boxo_options[default_packaging]" 
+                    class="regular-text"
+                    >
+                    <option value="$reusable_safe" $reusable_selected_attb_safe>Reusable packaging</option>
+                    <option value="$disposable_safe" $disposable_selected_attb_safe>Disposable packaging</option>
+                </select>
+            HTML;
+        }
+
         public static function add_info_url_field() {
             $value_safe = esc_attr(Boxo_Options::info_url());
             echo <<<HTML
@@ -165,7 +198,7 @@ if (!class_exists('Boxo_Settings')) {
         }
 
         public static function add_product_allow_mode_field() {
-            $allow_mode = esc_attr(Boxo_Options::product_allow_mode());
+            $allow_mode = Boxo_Options::product_allow_mode();
 
             $all_safe = Boxo_Options::PRODUCT_ALLOW_MODE_ALL;
             $all_except_excluded_safe = Boxo_Options::PRODUCT_ALLOW_MODE_ALL_EXCEPT_EXCLUDED;
@@ -175,7 +208,7 @@ if (!class_exists('Boxo_Settings')) {
             $all_except_excluded_selected_attb_safe = $allow_mode == Boxo_Options::PRODUCT_ALLOW_MODE_ALL_EXCEPT_EXCLUDED ? 'selected' : '';
             $included_only_selected_attb_safe = $allow_mode == Boxo_Options::PRODUCT_ALLOW_MODE_INCLUDED_ONLY ? 'selected' : '';
 
-            $allow_mode_safe = esc_attr($allow_mode);
+            $allow_mode_safe = esc_js($allow_mode);
 
             $excluded_product_picker = Boxo_ProductPicker::render(
                 'boxo_options[excluded_product_ids]',
