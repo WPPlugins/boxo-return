@@ -121,11 +121,19 @@ if (!class_exists('Boxo_Checkout')) {
             }
 
             if ($post_data['boxo_packaging'] === 'reusable') {
-                WC()->cart->add_fee('Statiegeld', Boxo_Options::deposit_cents() / 100);
+                WC()->cart->add_fee(
+                    'Statiegeld',
+                    Boxo_Options::deposit_cents() / 100,
+                    false // Deposit is not taxable.
+                );
                 return;
             }
             if (Boxo_Options::disposable_fee_enabled()) {
-                WC()->cart->add_fee('Eenmalige verpakking', Boxo_Options::disposable_fee_cents() / 100);
+                WC()->cart->add_fee(
+                    'Eenmalige verpakking',
+                    Boxo_Options::disposable_fee_cents() / 100,
+                    true // Disposable fee is taxable.
+                );
             }
         }
 
