@@ -38,7 +38,7 @@ document.addEventListener('alpine:init', () => {
 
       const res = await fetch(ajaxUrl + '?' + params.toString())
       if (!res.ok) {
-        console.error('[Boxo Return] Search products: ' + res.status + ' ' + res.statusText)
+        console.error('[BOXO Return] Search products: ' + res.status + ' ' + res.statusText)
         this.searchResults = []
         return
       }

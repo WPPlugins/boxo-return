@@ -1,0 +1,173 @@
+# Copyright (C) 2025 BOXO
+# This file is distributed under the GPLv2.
+msgid ""
+msgstr ""
+"Project-Id-Version: BOXO Return 0.0.28\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/boxo-return\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2025-01-08T16:13:43+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.11.0\n"
+"X-Domain: boxo-return\n"
+
+#. Plugin Name of the plugin
+#: boxo-return.php
+msgid "BOXO Return"
+msgstr ""
+
+#. Description of the plugin
+#: boxo-return.php
+msgid "Allows customers to select reusable packaging during checkout."
+msgstr ""
+
+#. Author of the plugin
+#: boxo-return.php
+msgid "BOXO"
+msgstr ""
+
+#. Author URI of the plugin
+#: boxo-return.php
+msgid "https://www.boxo.nu"
+msgstr ""
+
+#: admin/admin.php:36
+msgid "Settings saved"
+msgstr ""
+
+#: admin/admin.php:48
+msgid "Save"
+msgstr ""
+
+#: admin/admin.php:58
+#: admin/settings.php:30
+msgid "Settings"
+msgstr ""
+
+#: admin/order.php:21
+#: checkout/checkout.php:89
+#: checkout/checkout.php:90
+msgid "Packaging"
+msgstr ""
+
+#: admin/order.php:28
+#: admin/settings.php:205
+msgid "Reusable packaging"
+msgstr ""
+
+#: admin/order.php:43
+#: admin/settings.php:206
+#: checkout/checkout.php:166
+msgid "Disposable packaging"
+msgstr ""
+
+#: admin/product-picker.php:44
+msgid "Add a product:"
+msgstr ""
+
+#: admin/product-picker.php:45
+msgid "Product name"
+msgstr ""
+
+#: admin/product-picker.php:46
+msgid "No products found."
+msgstr ""
+
+#: admin/product-picker.php:47
+msgid "Remove"
+msgstr ""
+
+#: admin/settings.php:37
+msgid "API Key"
+msgstr ""
+
+#: admin/settings.php:49
+msgid "Deposit amount in cents"
+msgstr ""
+
+#: admin/settings.php:61
+msgid "Disposable packaging fee"
+msgstr ""
+
+#: admin/settings.php:73
+msgid "Packaging selection"
+msgstr ""
+
+#: admin/settings.php:85
+msgid "URL to information page (optional)"
+msgstr ""
+
+#: admin/settings.php:97
+msgid "Allowed in reusable packaging"
+msgstr ""
+
+#: admin/settings.php:127
+msgid "Enter the API key provided by BOXO Return."
+msgstr ""
+
+#: admin/settings.php:153
+msgid "Enable disposable packaging fee"
+msgstr ""
+
+#: admin/settings.php:154
+msgid "If enabled, a fee is charged when the customer does not select reusable packaging."
+msgstr ""
+
+#: admin/settings.php:156
+msgid "Fee in cents:"
+msgstr ""
+
+#: admin/settings.php:202
+msgid "Default selection:"
+msgstr ""
+
+#: admin/settings.php:203
+msgid "Customer chooses packaging"
+msgstr ""
+
+#: admin/settings.php:204
+msgid "Always use reusable packaging when possible"
+msgstr ""
+
+#: admin/settings.php:233
+msgid "Will open in a new tab when the customer clicks the information button. Defaults to BOXO Return homepage."
+msgstr ""
+
+#: admin/settings.php:258
+msgid "All products"
+msgstr ""
+
+#: admin/settings.php:259
+msgid "All products except:"
+msgstr ""
+
+#: admin/settings.php:260
+msgid "Only these products:"
+msgstr ""
+
+#: checkout/checkout.php:109
+msgid "deposit"
+msgstr ""
+
+#: checkout/checkout.php:111
+msgid "Reusable"
+msgstr ""
+
+#: checkout/checkout.php:114
+msgid "We'll send your order in reusable packaging. Return the packaging at a return point to get your deposit back right away. Click for more information."
+msgstr ""
+
+#: checkout/checkout.php:130
+msgid "Disposable"
+msgstr ""
+
+#: checkout/checkout.php:158
+msgid "Deposit"
+msgstr ""
+
+#: checkout/checkout.php:191
+msgid "Select a packaging option."
+msgstr ""

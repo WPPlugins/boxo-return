@@ -42,64 +42,97 @@ if (!class_exists('Boxo_Checkout')) {
             }
 
             $boxo_available_url_safe = esc_url(rest_url('boxo/available'));
-            $info_url_safe = esc_url(Boxo_Options::info_url() ?: self::DEFAULT_INFO_URL);
-
             $shop_country_safe = esc_attr(WC()->countries->get_base_country());
             $reusable_checked_attr_safe = esc_attr(Boxo_Options::default_packaging() === 'reusable' ? 'checked' : '');
             $disposable_checked_attr_safe = esc_attr(Boxo_Options::default_packaging() === 'disposable' ? 'checked' : '');
 
-            $heart_icon_safe = file_get_contents(WP_PLUGIN_DIR . '/boxo-return/icons/heart.svg');
-            $info_icon_safe = file_get_contents(WP_PLUGIN_DIR . '/boxo-return/icons/info.svg');
-            $trash_icon_safe = file_get_contents(WP_PLUGIN_DIR . '/boxo-return/icons/trash.svg');
+            $reusable_label = self::reusable_label();
+            $disposable_label = self::disposable_label();
 
-            $deposit_formatted_safe = esc_html('(€' . number_format(Boxo_Options::deposit_cents() / 100, 2, ',', '.') . ' statiegeld)');
-            $disposable_fee_formatted_safe = Boxo_Options::disposable_fee_enabled() ? esc_html('(€' . number_format(Boxo_Options::disposable_fee_cents() / 100, 2, ',', '.') . ')') : '';
+            $options = Boxo_Options::selection_mode() === Boxo_Options::SELECTION_MODE_FORCE_REUSABLE ?
+                <<<HTML
+                $reusable_label 
+                <input name="boxo_packaging" value="reusable" hidden />
+                HTML
+                :
+                <<<HTML
+                <ul id="shipping_method" class="woocommerce-shipping-methods">
+                    <li>
+                        <input 
+                            id="boxo_packaging_reusable" 
+                            name="boxo_packaging" 
+                            class="shipping_method" 
+                            type="radio" 
+                            value="reusable" 
+                            $reusable_checked_attr_safe 
+                        />
+                        <label for="boxo_packaging_reusable">
+                            $reusable_label
+                        </label>
+                    </li>
+                    <li>
+                        <input 
+                            id="boxo_packaging_disposable" 
+                            name="boxo_packaging" 
+                            class="shipping_method" 
+                            type="radio" 
+                            value="disposable" 
+                            $disposable_checked_attr_safe 
+                        />
+                        <label for="boxo_packaging_disposable">
+                        $disposable_label
+                        </label>
+                    </li>
+                </ul>
+                HTML;
 
+            $title_safe_html = esc_html__('Packaging', 'boxo-return');
+            $title_safe_attr = esc_attr__('Packaging', 'boxo-return');
             // The HTML for the input elements is based on the HTML for standard shipping inputs in WooCommerce.
             // A hidden input shows whether Boxo is available so that validation can run accordingly.
             echo <<<HTML
             <div id="boxo-data" data-boxo-available-url="$boxo_available_url_safe" data-shop-country="$shop_country_safe" style="display: none;"></div>
             <tr id="boxo_container" class="woocommerce-shipping-totals shipping">
-                <th>Verzendverpakking</th>
-                <td data-title="Verzendverpakking">
+                <th>$title_safe_html</th>
+                <td data-title="$title_safe_attr">
                     <div id="boxo_inputs_container"></div>
                     <template id="boxo_inputs_template">
                         <input type="hidden" name="boxo_available" value="true">
-                        <ul id="shipping_method" class="woocommerce-shipping-methods">
-                            <li>
-                                <input type="radio" name="boxo_packaging" id="boxo_packaging_reusable" value="reusable" class="shipping_method" $reusable_checked_attr_safe />
-                                <label for="boxo_packaging_reusable">
-                                    Herbruikbaar
-                                    <span class="boxo_option_icon">$heart_icon_safe</span> 
-                                    $deposit_formatted_safe
-                                    <a class="boxo_info_container" href="$info_url_safe" target="_blank">
-                                        <span class="boxo_info_icon">$info_icon_safe</span>
-                                        <div class="boxo_info_tooltip">
-                                            We versturen je bestelling in een herbruikbare verzendverpakking. Lever de verpakking in bij een inleverpunt en ontvang direct je statiegeld terug.
-                                            Klik voor meer informatie.
-                                        </div>
-                                    </a>
-                                </label>
-                            </li>
-                            <li>
-                                <input 
-                                    type="radio" 
-                                    name="boxo_packaging" 
-                                    id="boxo_packaging_disposable" 
-                                    value="disposable" 
-                                    class="shipping_method" 
-                                    $disposable_checked_attr_safe 
-                                />
-                                <label for="boxo_packaging_disposable">
-                                    Eenmalig
-                                    <span class="boxo_option_icon">$trash_icon_safe</span>
-                                    $disposable_fee_formatted_safe
-                                </label>
-                            </li>
-                        </ul>
+                        $options
                     </template>
                 </td>
             </tr>
+            HTML;
+        }
+
+        private static function reusable_label() {
+            $deposit_formatted_safe = esc_html('(€' . number_format(Boxo_Options::deposit_cents() / 100, 2, ',', '.') . ' ' . esc_html__('deposit', 'boxo-return') . ')');
+            $heart_icon_safe = file_get_contents(WP_PLUGIN_DIR . '/boxo-return/icons/heart.svg');
+            $reusable_safe = esc_html__('Reusable', 'boxo-return');
+            $info_url_safe = esc_url(Boxo_Options::info_url() ?: self::DEFAULT_INFO_URL);
+            $info_icon_safe = file_get_contents(WP_PLUGIN_DIR . '/boxo-return/icons/info.svg');
+            $info_safe = esc_html__('We\'ll send your order in reusable packaging. Return the packaging at a return point to get your deposit back right away. Click for more information.', 'boxo-return');
+
+            return <<<HTML
+            $reusable_safe
+            <span class="boxo_option_icon">$heart_icon_safe</span> 
+            $deposit_formatted_safe
+            <a class="boxo_info_container" href="$info_url_safe" target="_blank">
+                <span class="boxo_info_icon">$info_icon_safe</span>
+                <div class="boxo_info_tooltip">$info_safe</div>
+            </a>
+            HTML;
+        }
+
+        private static function disposable_label() {
+            $disposable_fee_formatted_safe = Boxo_Options::disposable_fee_enabled() ? esc_html('(€' . number_format(Boxo_Options::disposable_fee_cents() / 100, 2, ',', '.') . ')') : '';
+            $trash_icon_safe = file_get_contents(WP_PLUGIN_DIR . '/boxo-return/icons/trash.svg');
+            $disposable_safe = esc_html__('Disposable', 'boxo-return');
+
+            return <<<HTML
+            $disposable_safe
+            <span class="boxo_option_icon">$trash_icon_safe</span>
+            $disposable_fee_formatted_safe
             HTML;
         }
 
@@ -122,7 +155,7 @@ if (!class_exists('Boxo_Checkout')) {
 
             if ($post_data['boxo_packaging'] === 'reusable') {
                 WC()->cart->add_fee(
-                    'Statiegeld',
+                    __('Deposit', 'boxo-return'),
                     Boxo_Options::deposit_cents() / 100,
                     false // Deposit is not taxable.
                 );
@@ -130,7 +163,7 @@ if (!class_exists('Boxo_Checkout')) {
             }
             if (Boxo_Options::disposable_fee_enabled()) {
                 WC()->cart->add_fee(
-                    'Eenmalige verpakking',
+                    __('Disposable packaging', 'boxo-return'),
                     Boxo_Options::disposable_fee_cents() / 100,
                     true // Disposable fee is taxable.
                 );
@@ -155,7 +188,7 @@ if (!class_exists('Boxo_Checkout')) {
             }
 
             if (!isset($post_data['boxo_packaging'])) {
-                wc_add_notice(esc_html__('Selecteer een verzendverpakking.'), 'error');
+                wc_add_notice(esc_html__('Select a packaging option.', 'boxo-return'), 'error');
             }
         }
 

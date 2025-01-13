@@ -2,12 +2,12 @@ import {parsePostalCode} from '../utils/utils.js'
 
 const serverData = document.getElementById('boxo-data')
 if (!(serverData instanceof HTMLDivElement)) {
-  throw new Error('[Boxo Return] Could not get server data')
+  throw new Error('[BOXO Return] Could not get server data')
 }
 
 const boxoAvailableUrl = serverData.getAttribute('data-boxo-available-url')
 if (!boxoAvailableUrl) {
-  throw new Error('[Boxo Return] Could not get Boxo available URL')
+  throw new Error('[BOXO Return] Could not get Boxo available URL')
 }
 
 const shopCountry = serverData.getAttribute('data-shop-country')
@@ -28,7 +28,7 @@ const state = {
 const showBoxoContainer = () => {
   const container = document.getElementById('boxo_container')
   if (!(container instanceof HTMLTableRowElement)) {
-    throw Error('[Boxo Return] Could not get container')
+    throw Error('[BOXO Return] Could not get container')
   }
 
   if (container.hasAttribute('data-visible')) {
@@ -42,12 +42,12 @@ const showBoxoContainer = () => {
   // Add the inputs
   const inputsContainer = document.getElementById('boxo_inputs_container')
   if (!(inputsContainer instanceof HTMLDivElement)) {
-    throw new Error('[Boxo Return] Could not get inputs container')
+    throw new Error('[BOXO Return] Could not get inputs container')
   }
 
   const inputsTemplate = document.getElementById('boxo_inputs_template')
   if (!(inputsTemplate instanceof HTMLTemplateElement)) {
-    throw new Error('[Boxo Return] Could not get inputs template')
+    throw new Error('[BOXO Return] Could not get inputs template')
   }
 
   const clone = inputsTemplate.content.cloneNode(true)
@@ -57,7 +57,7 @@ const showBoxoContainer = () => {
 const hideBoxoContainer = () => {
   const container = document.getElementById('boxo_container')
   if (!(container instanceof HTMLTableRowElement)) {
-    throw Error('[Boxo Return] Could not get container')
+    throw Error('[BOXO Return] Could not get container')
   }
 
   // Hide the container
@@ -66,7 +66,7 @@ const hideBoxoContainer = () => {
 
   const inputsContainer = document.getElementById('boxo_inputs_container')
   if (!(inputsContainer instanceof HTMLDivElement)) {
-    throw new Error('[Boxo Return] Could not get inputs container')
+    throw new Error('[BOXO Return] Could not get inputs container')
   }
 
   // Remove the inputs
@@ -84,7 +84,7 @@ const applyState = () => {
 
   const selectedInput = document.querySelector(`[name=boxo_packaging][value=${state.selection}]`)
   if (!(selectedInput instanceof HTMLInputElement)) {
-    throw new Error('[Boxo Return] Could not find selected input')
+    throw new Error('[BOXO Return] Could not find selected input')
   }
   selectedInput.checked = true
 }
@@ -100,19 +100,19 @@ const isBoxoAvailable = async (postalCode) => {
 
     const res = await fetch(url.toString())
     if (!res.ok) {
-      console.error(`[Boxo Return] ${res.status} ${res.statusText}`)
+      console.error(`[BOXO Return] ${res.status} ${res.statusText}`)
       return false
     }
 
     const available = (await res.json()).available
     if (typeof available !== 'boolean') {
-      console.error('[Boxo Return] Unexpected response')
+      console.error('[BOXO Return] Unexpected response')
       return false
     }
 
     return available
   } catch (err) {
-    console.error('[Boxo Return]', err)
+    console.error('[BOXO Return]', err)
     return false
   }
 }
@@ -147,7 +147,7 @@ const handleChange = async () => {
     ? document.getElementById('shipping_postcode')
     : document.getElementById('billing_postcode')
   if (!(postalCodeInput instanceof HTMLInputElement)) {
-    console.error('[Boxo Return] Could not get postal code input')
+    console.error('[BOXO Return] Could not get postal code input')
     return
   }
 
@@ -186,7 +186,7 @@ const init = async () => {
   await handleChange()
   document.body.dispatchEvent(new Event('update_checkout'))
 
-  console.info('[Boxo Return] Ready')
+  console.info('[BOXO Return] Ready')
 }
 
 if (document.readyState !== 'loading') {

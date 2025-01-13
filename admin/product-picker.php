@@ -41,6 +41,10 @@ if (!class_exists('Boxo_ProductPicker')) {
             $initial_products_json_safe = wc_esc_json(json_encode($initial_products));
             $ajax_url_safe = esc_js(admin_url('admin-ajax.php'));
             $nonce_safe = esc_js(wp_create_nonce('boxo'));
+            $search_label_safe = esc_html__('Add a product:', 'boxo-return');
+            $search_placeholder_safe = esc_attr__('Product name', 'boxo-return');
+            $no_results_safe = esc_html__('No products found.', 'boxo-return');
+            $remove_safe = esc_html__('Remove', 'boxo-return');
 
             return <<<HTML
             <div 
@@ -50,12 +54,12 @@ if (!class_exists('Boxo_ProductPicker')) {
                 <input name="$name_safe" value="$value" hidden x-bind:value="value()">
                 <div class="bxpp_search">
                     <label class="bxpp_search-input-container">
-                    Add a product:
+                    $search_label_safe
                     <input
                         type="search" 
                         aria-autocomplete="list"
                         aria-controls="bxpp_$name_safe-search-results"
-                        placeholder="Product title" 
+                        placeholder="$search_placeholder_safe" 
                         x-model.debounce.300="keyword"
                     >
                     </label>
@@ -72,7 +76,7 @@ if (!class_exists('Boxo_ProductPicker')) {
                             </li>
                         </template>
                         <template x-if="!hasSearchResults()">
-                            <li class="bxpp_search-result">No products found.</li>
+                            <li class="bxpp_search-result">$no_results_safe</li>
                         </template>
                     </ul>
                 </div>
@@ -90,7 +94,7 @@ if (!class_exists('Boxo_ProductPicker')) {
                                         type="button" 
                                         x-on:click="handleRemoveProductClick(product.id)"
                                     >
-                                        Remove
+                                    $remove_safe;
                                     </button>
                                 </td>
                             </tr>

@@ -1,15 +1,17 @@
 <?php
 /*
 * Plugin Name: BOXO Return
-* Version: 0.0.26
+* Version: 0.0.29
 * Description: Allows customers to select reusable packaging during checkout.
-* Author: Boxo
+* Author: BOXO
 * Author URI: https://www.boxo.nu
-* Developer: Boxo
+* Developer: BOXO
 * Developer URI: https://www.boxo.nu
 * License: GPLv2
 * License URI: https://www.gnu.org/licenses/gpl-2.0.html
 * Requires Plugins: woocommerce
+* Text Domain: boxo-return
+* Domain Path: /languages
 */
 
 if (!defined('ABSPATH')) {
@@ -34,3 +36,9 @@ add_action('before_woocommerce_init', function () {
         \Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility('cart_checkout_blocks', __FILE__, false);
     }
 });
+
+add_action('init', 'boxo_load_textdomain');
+
+function boxo_load_textdomain() {
+    load_plugin_textdomain('boxo-return', false, dirname(plugin_basename(__FILE__)) . '/languages');
+}

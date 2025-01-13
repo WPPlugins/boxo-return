@@ -9,6 +9,8 @@ if (!class_exists('Boxo_Options')) {
         public const PRODUCT_ALLOW_MODE_ALL = 'all';
         public const PRODUCT_ALLOW_MODE_ALL_EXCEPT_EXCLUDED = 'all_except_excluded';
         public const PRODUCT_ALLOW_MODE_INCLUDED_ONLY = 'included_only';
+        public const SELECTION_MODE_CHOICE = 'choice';
+        public const SELECTION_MODE_FORCE_REUSABLE = 'force_reusable';
         public const DEFAULT_PACKAGING_REUSABLE = 'reusable';
         public const DEFAULT_PACKAGING_DISPOSABLE = 'disposable';
 
@@ -17,6 +19,7 @@ if (!class_exists('Boxo_Options')) {
             'deposit_cents' => 395,
             'disposable_fee_enabled' => false,
             'disposable_fee_cents' => 25,
+            'selection_mode' => self::SELECTION_MODE_CHOICE,
             'default_packaging' => self::DEFAULT_PACKAGING_REUSABLE,
             'info_url' => '',
             'product_allow_mode' => self::PRODUCT_ALLOW_MODE_ALL,
@@ -33,7 +36,7 @@ if (!class_exists('Boxo_Options')) {
         }
 
         /**
-         * @return string API key for Boxo Return API.
+         * @return string API key for BOXO Return API.
          */
         public static function api_key() {
             return self::option("api_key");
@@ -61,6 +64,26 @@ if (!class_exists('Boxo_Options')) {
         }
 
         /**
+         * @return string How the packaging will be selected.
+         * One of the following constants:  
+         * - SELECTION_MODE_CHOICE: customer can choose between reusable and disposable packaging.
+         * - SELECTION_MODE_FORCE_REUSABLE: reusable packaging will be selected if available.
+         */
+        public static function selection_mode() {
+            return self::option("selection_mode");
+        }
+
+        /**
+         * @return string Default packaging selected in checkout. 
+         * One of the following constants:  
+         * - DEFAULT_PACKAGING_REUSABLE: reusable packaging is selected by default.
+         * - DEFAULT_PACKAGING_DISPOSABLE: disposable packaging is selected by default.
+         */
+        public static function default_packaging() {
+            return self::option("default_packaging");
+        }
+
+        /**
          * @return string URL of an optional information page.
          */
         public static function info_url() {
@@ -68,8 +91,11 @@ if (!class_exists('Boxo_Options')) {
         }
 
         /**
-         * @return string Decides which products are allowed in Boxo packaging. 
-         * Boxo packaging will only be offered if all products in cart are allowed.
+         * @return string Decides which products are allowed in reusable packaging. 
+         * One of the following constants:  
+         * - PRODUCT_ALLOW_MODE_ALL: all products are allowed.
+         * - PRODUCT_ALLOW_MODE_ALL_EXCEPT_EXCLUDED: reusable packaging is not allowed if the order contains one or more excluded products.
+         * - PRODUCT_ALLOW_MODE_INCLUDED_ONLY: reusable packaging is only allowed if all products in the order are in the included products list. 
          */
         public static function product_allow_mode() {
             return self::option("product_allow_mode");
@@ -87,13 +113,6 @@ if (!class_exists('Boxo_Options')) {
          */
         public static function included_product_ids() {
             return self::option("included_product_ids");
-        }
-
-        /**
-         * @return string Default packaging selected in checkout. 
-         */
-        public static function default_packaging() {
-            return self::option("default_packaging");
         }
     }
 }

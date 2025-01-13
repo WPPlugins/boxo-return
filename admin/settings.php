@@ -27,14 +27,14 @@ if (!class_exists('Boxo_Settings')) {
 
             add_settings_section(
                 'section',
-                'Settings',
+                __('Settings', 'boxo-return'),
                 'Boxo_Settings::add_section_header',
                 'boxo'
             );
 
             add_settings_field(
                 'api_key',
-                'API Key',
+                __('API Key', 'boxo-return'),
                 'Boxo_Settings::add_api_key_field',
                 'boxo',
                 'section',
@@ -46,7 +46,7 @@ if (!class_exists('Boxo_Settings')) {
 
             add_settings_field(
                 'deposit_cents',
-                'Deposit amount in cents',
+                __('Deposit amount in cents', 'boxo-return'),
                 'Boxo_Settings::add_deposit_cents_field',
                 'boxo',
                 'section',
@@ -58,7 +58,7 @@ if (!class_exists('Boxo_Settings')) {
 
             add_settings_field(
                 'disposable_fee_enabled',
-                'Disposable packaging fee',
+                __('Disposable packaging fee', 'boxo-return'),
                 'Boxo_Settings::add_disposable_fee_enabled_field',
                 'boxo',
                 'section',
@@ -69,20 +69,20 @@ if (!class_exists('Boxo_Settings')) {
             );
 
             add_settings_field(
-                'default_packaging',
-                'Default packaging',
-                'Boxo_Settings::add_default_packaging_field',
+                'selection_mode',
+                __('Packaging selection', 'boxo-return'),
+                'Boxo_Settings::add_selection_mode_field',
                 'boxo',
                 'section',
                 [
-                    'label_for' => 'boxo_default-packaging-select',
+                    'label_for' => 'boxo_selection-mode-select',
                     'class' => 'boxo_row',
                 ]
             );
 
             add_settings_field(
                 'info_url',
-                'URL to information page (optional)',
+                __('URL to information page (optional)', 'boxo-return'),
                 'Boxo_Settings::add_info_url_field',
                 'boxo',
                 'section',
@@ -94,7 +94,7 @@ if (!class_exists('Boxo_Settings')) {
 
             add_settings_field(
                 'product_allow_mode',
-                'Availability',
+                __('Allowed in reusable packaging', 'boxo-return'),
                 'Boxo_Settings::add_product_allow_mode_field',
                 'boxo',
                 'section',
@@ -124,9 +124,18 @@ if (!class_exists('Boxo_Settings')) {
 
         public static function add_api_key_field() {
             $value_safe = esc_attr(Boxo_Options::api_key());
+            $description_safe = esc_html__('Enter the API key provided by BOXO Return.', 'boxo-return');
             // The actual API key needs to be present in this input, so that it will not be cleared from storage on save.
             echo <<<HTML
-            <input id="boxo_api-key-input" class="regular-text" name="boxo_options[api_key]" type="password" value="$value_safe">
+            <input 
+                id="boxo_api-key-input" 
+                class="regular-text" 
+                name="boxo_options[api_key]" 
+                type="password" 
+                value="$value_safe"
+                aria-describedby="boxo_api-key-description"
+            >
+            <p class="description" id="boxo_api-key-description">$description_safe</p>
             HTML;
         }
 
@@ -139,24 +148,31 @@ if (!class_exists('Boxo_Settings')) {
 
         public static function add_disposable_fee_enabled_field() {
             $enabled = Boxo_Options::disposable_fee_enabled();
-            $checked_attb_safe = $enabled ? 'checked' : '';
             $enabled_safe = $enabled ? 'true' : 'false';
+            $checked_attb_safe = $enabled ? 'checked' : '';
+            $label_safe = esc_html__('Enable disposable packaging fee', 'boxo-return');
+            $description_safe = esc_html__('If enabled, a fee is charged when the customer does not select reusable packaging.', 'boxo-return');
             $fee_safe = esc_attr(Boxo_Options::disposable_fee_cents());
+            $cents_label_safe = esc_html__('Fee in cents:', 'boxo-return');
             echo <<<HTML
             <div class="boxo_settings-field" x-data="{enabled: $enabled_safe}">
-                <label>
-                    <input 
-                        id="boxo_disposable-fee-enabled-input" 
-                        name="boxo_options[disposable_fee_enabled]" 
-                        type="checkbox" 
-                        $checked_attb_safe
-                        x-model="enabled"
-                    >
-                    Charge fee for disposable packaging
-                </label>
+                <div>
+                    <label>
+                        <input 
+                            id="boxo_disposable-fee-enabled-input" 
+                            name="boxo_options[disposable_fee_enabled]" 
+                            type="checkbox" 
+                            $checked_attb_safe
+                            x-model="enabled"
+                            aria-describedby="boxo_disposable-fee-enabled-description"
+                        >
+                        $label_safe
+                    </label>
+                    <p class="description" id="boxo_disposable-fee-enabled-description">$description_safe</p>
+                </div>
                 <!-- Using x-show instead of x-if, so that invisible settings are not cleared on save. -->
                 <label x-show="enabled" x-cloak>
-                    Fee in cents: 
+                $cents_label_safe
                     <input 
                         name="boxo_options[disposable_fee_cents]" 
                         type="number" 
@@ -169,31 +185,62 @@ if (!class_exists('Boxo_Settings')) {
             HTML;
         }
 
-        public static function add_default_packaging_field() {
+        public static function add_selection_mode_field() {
+            $selection_mode = Boxo_Options::selection_mode();
             $default_packaging = Boxo_Options::default_packaging();
 
+            $choice_safe = Boxo_Options::SELECTION_MODE_CHOICE;
+            $force_reusable_safe = Boxo_Options::SELECTION_MODE_FORCE_REUSABLE;
             $reusable_safe = Boxo_Options::DEFAULT_PACKAGING_REUSABLE;
             $disposable_safe = Boxo_Options::DEFAULT_PACKAGING_DISPOSABLE;
 
+            $choice_selected_attb_safe = $selection_mode == Boxo_Options::SELECTION_MODE_CHOICE ? 'selected' : '';
+            $force_reusable_selected_attb_safe = $selection_mode == Boxo_Options::SELECTION_MODE_FORCE_REUSABLE ? 'selected' : '';
             $reusable_selected_attb_safe = $default_packaging == Boxo_Options::DEFAULT_PACKAGING_REUSABLE ? 'selected' : '';
             $disposable_selected_attb_safe = $default_packaging == Boxo_Options::DEFAULT_PACKAGING_DISPOSABLE ? 'selected' : '';
 
+            $default_packaging_label_safe = esc_html__('Default selection:', 'boxo-return');
+            $choice_label_safe = esc_html__('Customer chooses packaging', 'boxo-return');
+            $force_reusable_label_safe = esc_html__('Always use reusable packaging when possible', 'boxo-return');
+            $reusable_label_safe = esc_html__('Reusable packaging', 'boxo-return');
+            $disposable_label_safe = esc_html__('Disposable packaging', 'boxo-return');
+
             echo <<<HTML
-                <select 
-                    id="boxo_default-packaging-select" 
-                    name="boxo_options[default_packaging]" 
-                    class="regular-text"
-                    >
-                    <option value="$reusable_safe" $reusable_selected_attb_safe>Reusable packaging</option>
-                    <option value="$disposable_safe" $disposable_selected_attb_safe>Disposable packaging</option>
-                </select>
+                <div class="boxo_settings-field" x-data="{selectionMode: '$selection_mode'}">
+                    <select 
+                        id="boxo_selection-mode-select" 
+                        name="boxo_options[selection_mode]" 
+                        class="regular-text"
+                        x-model="selectionMode"
+                        >
+                        <option value="$choice_safe" $choice_selected_attb_safe>$choice_label_safe</option>
+                        <option value="$force_reusable_safe" $force_reusable_selected_attb_safe>$force_reusable_label_safe</option>
+                    </select>
+                    <!-- Using x-show instead of x-if, so that invisible settings are not cleared on save. -->
+                    <label x-show="selectionMode === 'choice'" x-cloak>
+                    $default_packaging_label_safe
+                        <select name="boxo_options[default_packaging]" class="regular-text">
+                            <option value="$reusable_safe" $reusable_selected_attb_safe>$reusable_label_safe</option>
+                            <option value="$disposable_safe" $disposable_selected_attb_safe>$disposable_label_safe</option>
+                        </select>
+                    </label>
+                </div>
             HTML;
         }
 
         public static function add_info_url_field() {
             $value_safe = esc_attr(Boxo_Options::info_url());
+            $description_safe = esc_html__('Will open in a new tab when the customer clicks the information button. Defaults to BOXO Return homepage.', 'boxo-return');
             echo <<<HTML
-            <input id="boxo_info-url-input" class="regular-text" name="boxo_options[info_url]" type="url" value="$value_safe">
+            <input 
+                id="boxo_info-url-input" 
+                class="regular-text" 
+                name="boxo_options[info_url]" 
+                type="url" 
+                value="$value_safe"
+                aria-describedby="boxo_info-url-description"
+            >
+            <p class="description" id="boxo_info-url-description">$description_safe</p>
             HTML;
         }
 
@@ -207,6 +254,10 @@ if (!class_exists('Boxo_Settings')) {
             $all_selected_attb_safe = $allow_mode == Boxo_Options::PRODUCT_ALLOW_MODE_ALL ? 'selected' : '';
             $all_except_excluded_selected_attb_safe = $allow_mode == Boxo_Options::PRODUCT_ALLOW_MODE_ALL_EXCEPT_EXCLUDED ? 'selected' : '';
             $included_only_selected_attb_safe = $allow_mode == Boxo_Options::PRODUCT_ALLOW_MODE_INCLUDED_ONLY ? 'selected' : '';
+
+            $all_label_safe = esc_html__('All products', 'boxo-return');
+            $all_except_excluded_label_safe = esc_html__('All products except:', 'boxo-return');
+            $included_only_label_safe = esc_html__('Only these products:', 'boxo-return');
 
             $allow_mode_safe = esc_js($allow_mode);
 
@@ -227,9 +278,9 @@ if (!class_exists('Boxo_Settings')) {
                     name="boxo_options[product_allow_mode]" 
                     class="regular-text"
                     x-model="allowMode">
-                    <option value="$all_safe" $all_selected_attb_safe>All products</option>
-                    <option value="$all_except_excluded_safe" $all_except_excluded_selected_attb_safe>All products except:</option>
-                    <option value="$included_only_safe" $included_only_selected_attb_safe>Only these products:</option>
+                    <option value="$all_safe" $all_selected_attb_safe>$all_label_safe</option>
+                    <option value="$all_except_excluded_safe" $all_except_excluded_selected_attb_safe>$all_except_excluded_label_safe</option>
+                    <option value="$included_only_safe" $included_only_selected_attb_safe>$included_only_label_safe</option>
                 </select>
                 <!-- Using x-show instead of x-if, so that invisible settings are not cleared on save. -->
                 <div x-show="allowMode === '$all_except_excluded_safe'" x-cloak>
