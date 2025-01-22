@@ -32,6 +32,19 @@ if (!class_exists('Boxo_Api')) {
          */
         // 
         public function handle_boxo_available($req) {
+            $postal_code = $req['postal_code'];
+
+            $log_info = fn($message) =>
+            wc_get_logger()->info(
+                "[$postal_code] $message",
+                array('source' => 'boxo-return')
+            );
+            $log_error = fn($message) =>
+            wc_get_logger()->error(
+                "[$postal_code] $message",
+                array('source' => 'boxo-return')
+            );
+
             $allow_mode = Boxo_Options::product_allow_mode();
 
             if ($allow_mode === Boxo_Options::PRODUCT_ALLOW_MODE_ALL_EXCEPT_EXCLUDED) {
@@ -39,7 +52,7 @@ if (!class_exists('Boxo_Api')) {
                 $cart_contents = WC()->cart->cart_contents;
                 foreach ($cart_contents as $item) {
                     if (in_array($item['product_id'], $excluded)) {
-                        error_log('[BOXO Return] Product not allowed: ' . $item['product_id']);
+                        $log_info('Product not allowed: ' . $item['product_id']);
                         return ['available' => false];
                     }
                 }
@@ -50,7 +63,7 @@ if (!class_exists('Boxo_Api')) {
                 $cart_contents = WC()->cart->cart_contents;
                 foreach ($cart_contents as $item) {
                     if (!in_array($item['product_id'], $included)) {
-                        error_log('[BOXO Return] Product not allowed: ' . $item['product_id']);
+                        $log_info('Product not allowed: ' . $item['product_id']);
                         return ['available' => false];
                     }
                 }
@@ -73,15 +86,15 @@ if (!class_exists('Boxo_Api')) {
             $boxo_res = wp_remote_get($url, ['headers' => ['X-Api-Key' => Boxo_Options::api_key()]]);
 
             if (is_wp_error($boxo_res)) {
-                error_log('[BOXO Return] wp_remote_get error: ' . wp_json_encode($boxo_res->errors));
+                $log_error('wp_remote_get error: ' . wp_json_encode($boxo_res->errors));
                 $res = rest_ensure_response('Internal server error');
                 $res->set_status(500);
                 return $res;
             }
 
             if ($boxo_res['response']['code'] !== 200) {
-                error_log(implode(" ", [
-                    '[BOXO Return] Error:',
+                $log_error(implode(" ", [
+                    'Error:',
                     $url,
                     $boxo_res['response']['code'],
                     $boxo_res['response']['message'],
@@ -96,17 +109,17 @@ if (!class_exists('Boxo_Api')) {
             $body = json_decode(wp_remote_retrieve_body($boxo_res));
             $available = $body->available;
             if (!is_bool($available)) {
-                error_log('[BOXO Return] Unexpected response: ' . wp_json_encode($boxo_res));
+                $log_error('Unexpected response: ' . wp_json_encode($boxo_res));
                 $res = rest_ensure_response('Internal server error');
                 $res->set_status(500);
                 return $res;
             }
 
             if ($available) {
-                error_log('[BOXO Return] Available');
+                $log_info('Available');
                 return ['available' => true];
             }
-            error_log('[BOXO Return] Not available');
+            $log_info('Not available');
             return ['available' => false];
         }
 

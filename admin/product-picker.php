@@ -94,7 +94,7 @@ if (!class_exists('Boxo_ProductPicker')) {
                                         type="button" 
                                         x-on:click="handleRemoveProductClick(product.id)"
                                     >
-                                    $remove_safe;
+                                    $remove_safe
                                     </button>
                                 </td>
                             </tr>
