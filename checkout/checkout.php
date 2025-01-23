@@ -42,12 +42,14 @@ if (!class_exists('Boxo_Checkout')) {
             }
 
             $boxo_available_url_safe = esc_url(rest_url('boxo/available'));
+            $cart_products = implode(',', array_map(fn($item) => $item['product_id'], WC()->cart->cart_contents));
             $shop_country_safe = esc_attr(WC()->countries->get_base_country());
             $reusable_checked_attr_safe = esc_attr(Boxo_Options::default_packaging() === 'reusable' ? 'checked' : '');
             $disposable_checked_attr_safe = esc_attr(Boxo_Options::default_packaging() === 'disposable' ? 'checked' : '');
 
             $reusable_label = self::reusable_label();
             $disposable_label = self::disposable_label();
+
 
             $options = Boxo_Options::selection_mode() === Boxo_Options::SELECTION_MODE_FORCE_REUSABLE ?
                 <<<HTML
@@ -91,7 +93,13 @@ if (!class_exists('Boxo_Checkout')) {
             // The HTML for the input elements is based on the HTML for standard shipping inputs in WooCommerce.
             // A hidden input shows whether Boxo is available so that validation can run accordingly.
             echo <<<HTML
-            <div id="boxo-data" data-boxo-available-url="$boxo_available_url_safe" data-shop-country="$shop_country_safe" style="display: none;"></div>
+            <div 
+                id="boxo-data" 
+                data-boxo-available-url="$boxo_available_url_safe" 
+                data-cart-products="$cart_products" 
+                data-shop-country="$shop_country_safe" 
+                style="display: none;"
+            ></div>
             <tr id="boxo_container" class="woocommerce-shipping-totals shipping">
                 <th>$title_safe_html</th>
                 <td data-title="$title_safe_attr">

@@ -2,12 +2,17 @@ import {parsePostalCode} from '../utils/utils.js'
 
 const serverData = document.getElementById('boxo-data')
 if (!(serverData instanceof HTMLDivElement)) {
-  throw new Error('[BOXO Return] Could not get server data')
+  throw new Error('[BOXO Return] Could not get server data.')
 }
 
 const boxoAvailableUrl = serverData.getAttribute('data-boxo-available-url')
 if (!boxoAvailableUrl) {
-  throw new Error('[BOXO Return] Could not get Boxo available URL')
+  throw new Error('[BOXO Return] Could not get Boxo available URL.')
+}
+
+const cartProducts = serverData.getAttribute('data-cart-products')
+if (!cartProducts) {
+  throw new Error('[BOXO Return] Could not get cart products.')
 }
 
 const shopCountry = serverData.getAttribute('data-shop-country')
@@ -97,6 +102,7 @@ const isBoxoAvailable = async (postalCode) => {
   try {
     const url = new URL(boxoAvailableUrl)
     url.searchParams.set('postal_code', postalCode)
+    url.searchParams.set('products', cartProducts)
 
     const res = await fetch(url.toString())
     if (!res.ok) {

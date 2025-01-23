@@ -30,9 +30,17 @@ if (!class_exists('Boxo_Api')) {
          * Cart content is checked here rather than while rendering the checkout page, because upsell might be added during checkout,
          * changing the contents of the cart.
          */
-        // 
         public function handle_boxo_available($req) {
             $postal_code = $req['postal_code'];
+            if (!$postal_code) {
+                wc_get_logger()->error(
+                    "Missing query param: postal_code",
+                    array('source' => 'boxo-return')
+                );
+                $res = rest_ensure_response('Missing query param: postal_code');
+                $res->set_status(400);
+                return $res;
+            }
 
             $log_info = fn($message) =>
             wc_get_logger()->info(
@@ -45,14 +53,22 @@ if (!class_exists('Boxo_Api')) {
                 array('source' => 'boxo-return')
             );
 
+            $products = $req['products'];
+            if (!$products) {
+                $log_error("Missing query param: products");
+                $res = rest_ensure_response('Missing query param: products');
+                $res->set_status(400);
+                return $res;
+            }
+
             $allow_mode = Boxo_Options::product_allow_mode();
 
             if ($allow_mode === Boxo_Options::PRODUCT_ALLOW_MODE_ALL_EXCEPT_EXCLUDED) {
                 $excluded = explode(',', Boxo_Options::excluded_product_ids());
-                $cart_contents = WC()->cart->cart_contents;
-                foreach ($cart_contents as $item) {
-                    if (in_array($item['product_id'], $excluded)) {
-                        $log_info('Product not allowed: ' . $item['product_id']);
+                $productIds = explode(',', $products);
+                foreach ($productIds as $id) {
+                    if (in_array($id, $excluded)) {
+                        $log_info('Product not allowed: ' . $id);
                         return ['available' => false];
                     }
                 }
@@ -60,23 +76,17 @@ if (!class_exists('Boxo_Api')) {
 
             if ($allow_mode === Boxo_Options::PRODUCT_ALLOW_MODE_INCLUDED_ONLY) {
                 $included = explode(',', Boxo_Options::included_product_ids());
-                $cart_contents = WC()->cart->cart_contents;
-                foreach ($cart_contents as $item) {
-                    if (!in_array($item['product_id'], $included)) {
-                        $log_info('Product not allowed: ' . $item['product_id']);
+                $productIds = explode(',', $products);
+                foreach ($productIds as $id) {
+                    if (!in_array($id, $included)) {
+                        $log_info('Product not allowed: ' . $id);
                         return ['available' => false];
                     }
                 }
             }
 
-            $postal_code = $req['postal_code'];
-            if (!$postal_code) {
-                $res = rest_ensure_response('Missing query param: postal_code');
-                $res->set_status(400);
-                return $res;
-            }
-
             if (!preg_match('/^\d{4}[a-z,A-Z]{2}$/', $postal_code)) {
+                $log_error('Invalid postal code');
                 $res = rest_ensure_response('Invalid postal code');
                 $res->set_status(400);
                 return $res;
