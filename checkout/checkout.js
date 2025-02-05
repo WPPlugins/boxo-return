@@ -15,6 +15,11 @@ if (!cartProducts) {
   throw new Error('[BOXO Return] Could not get cart products.')
 }
 
+const cartItemCount = serverData.getAttribute('data-cart-item-count')
+if (!cartItemCount) {
+  throw new Error('[BOXO Return] Could not get cart item count.')
+}
+
 const shopCountry = serverData.getAttribute('data-shop-country')
 
 /**
@@ -103,6 +108,7 @@ const isBoxoAvailable = async (postalCode) => {
     const url = new URL(boxoAvailableUrl)
     url.searchParams.set('postal_code', postalCode)
     url.searchParams.set('products', cartProducts)
+    url.searchParams.set('item_count', cartItemCount)
 
     const res = await fetch(url.toString())
     if (!res.ok) {

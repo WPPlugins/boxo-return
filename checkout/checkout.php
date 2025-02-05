@@ -42,14 +42,14 @@ if (!class_exists('Boxo_Checkout')) {
             }
 
             $boxo_available_url_safe = esc_url(rest_url('boxo/available'));
-            $cart_products = implode(',', array_map(fn($item) => $item['product_id'], WC()->cart->cart_contents));
+            $cart_products_safe = esc_attr(implode(',', array_map(fn($item) => $item['product_id'], WC()->cart->cart_contents)));
+            $cart_item_count_safe = esc_attr(WC()->cart->get_cart_contents_count());
             $shop_country_safe = esc_attr(WC()->countries->get_base_country());
             $reusable_checked_attr_safe = esc_attr(Boxo_Options::default_packaging() === 'reusable' ? 'checked' : '');
             $disposable_checked_attr_safe = esc_attr(Boxo_Options::default_packaging() === 'disposable' ? 'checked' : '');
 
             $reusable_label = self::reusable_label();
             $disposable_label = self::disposable_label();
-
 
             $options = Boxo_Options::selection_mode() === Boxo_Options::SELECTION_MODE_FORCE_REUSABLE ?
                 <<<HTML
@@ -96,7 +96,8 @@ if (!class_exists('Boxo_Checkout')) {
             <div 
                 id="boxo-data" 
                 data-boxo-available-url="$boxo_available_url_safe" 
-                data-cart-products="$cart_products" 
+                data-cart-products="$cart_products_safe" 
+                data-cart-item-count="$cart_item_count_safe"
                 data-shop-country="$shop_country_safe" 
                 style="display: none;"
             ></div>

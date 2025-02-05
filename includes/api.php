@@ -45,12 +45,12 @@ if (!class_exists('Boxo_Api')) {
             $log_info = fn($message) =>
             wc_get_logger()->info(
                 "[$postal_code] $message",
-                array('source' => 'boxo-return')
+                array('source' => 'boxo-return'),
             );
             $log_error = fn($message) =>
             wc_get_logger()->error(
                 "[$postal_code] $message",
-                array('source' => 'boxo-return')
+                array('source' => 'boxo-return'),
             );
 
             $products = $req['products'];
@@ -61,8 +61,20 @@ if (!class_exists('Boxo_Api')) {
                 return $res;
             }
 
-            $allow_mode = Boxo_Options::product_allow_mode();
+            $item_count = $req['item_count'];
+            if (!$item_count) {
+                $log_error("Missing query param: item_count");
+                $res = rest_ensure_response('Missing query param: item_count');
+                $res->set_status(400);
+                return $res;
+            }
 
+            if (Boxo_Options::cart_limit_enabled() && $item_count > Boxo_Options::cart_limit()) {
+                $log_info('Item count exceeds cart limit.');
+                return ['available' => false];
+            }
+
+            $allow_mode = Boxo_Options::product_allow_mode();
             if ($allow_mode === Boxo_Options::PRODUCT_ALLOW_MODE_ALL_EXCEPT_EXCLUDED) {
                 $excluded = explode(',', Boxo_Options::excluded_product_ids());
                 $productIds = explode(',', $products);
@@ -73,7 +85,6 @@ if (!class_exists('Boxo_Api')) {
                     }
                 }
             }
-
             if ($allow_mode === Boxo_Options::PRODUCT_ALLOW_MODE_INCLUDED_ONLY) {
                 $included = explode(',', Boxo_Options::included_product_ids());
                 $productIds = explode(',', $products);

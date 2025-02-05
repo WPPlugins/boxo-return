@@ -25,6 +25,8 @@ if (!class_exists('Boxo_Options')) {
             'product_allow_mode' => self::PRODUCT_ALLOW_MODE_ALL,
             'excluded_product_ids' => '',
             'included_product_ids' => '',
+            'cart_limit_enabled' => false,
+            'cart_limit' => 5,
         ];
 
         private static function option($key) {
@@ -113,6 +115,22 @@ if (!class_exists('Boxo_Options')) {
          */
         public static function included_product_ids() {
             return self::option("included_product_ids");
+        }
+
+        /**
+         * @return bool If cart limit is enabled, reusable packaging will not be offered 
+         * if the total cart quantity exceeds the cart limit.
+         */
+        public static function cart_limit_enabled() {
+            return self::option("cart_limit_enabled");
+        }
+
+        /**
+         * @return int If cart limit is enabled, reusable packaging will not be offered
+         * if the total cart quantity exceeds this limit. 
+         */
+        public static function cart_limit() {
+            return self::option("cart_limit");
         }
     }
 }

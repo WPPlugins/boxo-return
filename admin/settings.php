@@ -104,6 +104,18 @@ if (!class_exists('Boxo_Settings')) {
                 ]
             );
 
+            add_settings_field(
+                'cart_limit_enabled',
+                __('Cart limit', 'boxo-return'),
+                'Boxo_Settings::add_cart_limit_enabled_field',
+                'boxo',
+                'section',
+                [
+                    'label_for' => 'boxo_cart-limit-enabled-input',
+                    'class' => 'boxo_row',
+                ]
+            );
+
             wp_enqueue_style('boxo_product_picker', plugins_url('product-picker.css', __FILE__));
             wp_enqueue_style('boxo_settings', plugins_url('settings.css', __FILE__));
         }
@@ -111,7 +123,6 @@ if (!class_exists('Boxo_Settings')) {
         public static function add_section_header() {
             // Empty but required
         }
-
 
         public static function enqueue_scripts($hook_suffix) {
             // Only load on boxo-return admin page.
@@ -289,6 +300,45 @@ if (!class_exists('Boxo_Settings')) {
                 <div x-show="allowMode === '$included_only_safe'" x-cloak>
                     $included_product_picker
                 </div>
+            </div>
+            HTML;
+        }
+
+        public static function add_cart_limit_enabled_field() {
+            $enabled = Boxo_Options::cart_limit_enabled();
+            $enabled_safe = $enabled ? 'true' : 'false';
+            $checked_attb_safe = $enabled ? 'checked' : '';
+            $label_safe = esc_html__('Enable cart limit', 'boxo-return');
+            $description_safe = esc_html__('If enabled, reusable packaging will not be available when the cart exceeds the set amount of items.', 'boxo-return');
+            $limit_safe = esc_attr(Boxo_Options::cart_limit());
+            $limit_label_safe = esc_html__('Max items:', 'boxo-return');
+            echo <<<HTML
+            <div class="boxo_settings-field" x-data="{enabled: $enabled_safe}">
+                <div>
+                    <label>
+                        <input 
+                            id="boxo_cart-limit-enabled-input" 
+                            name="boxo_options[cart_limit_enabled]" 
+                            type="checkbox" 
+                            $checked_attb_safe
+                            x-model="enabled"
+                            aria-describedby="boxo_cart-limit-enabled-description"
+                        >
+                        $label_safe
+                    </label>
+                    <p class="description" id="boxo_cart-limit-enabled-description">$description_safe</p>
+                </div>
+                <!-- Using x-show instead of x-if, so that invisible settings are not cleared on save. -->
+                <label x-show="enabled" x-cloak>
+                $limit_label_safe
+                    <input 
+                        name="boxo_options[cart_limit]" 
+                        type="number" 
+                        min="0" 
+                        max="10000" 
+                        value="$limit_safe"
+                    >
+                </label>
             </div>
             HTML;
         }

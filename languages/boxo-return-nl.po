@@ -62,7 +62,7 @@ msgstr "Informatiepagina (optioneel)"
 msgid "Allowed in reusable packaging"
 msgstr "Beschikbaar in herbruikbare verpakking"
 
-#: admin/settings.php:127
+#: admin/settings.php:138
 msgid "Enter the API key provided by BOXO Return."
 msgstr "Voer de API-key in die je hebt ontvangen van BOXO Return."
 
@@ -86,54 +86,54 @@ msgstr "Geen producten gevonden."
 msgid "Remove"
 msgstr "Verwijderen"
 
-#: admin/settings.php:153
+#: admin/settings.php:164
 msgid "Enable disposable packaging fee"
 msgstr "Toeslag eenmalige verpakking inschakelen"
 
-#: admin/settings.php:154
+#: admin/settings.php:165
 msgid "If enabled, a fee is charged when the customer does not select reusable packaging."
 msgstr "Wanneer deze optie is ingeschakeld wordt er een toeslag gerekend aan klanten die niet voor een herbruikbare verpakking kiezen."
 
-#: admin/settings.php:156
+#: admin/settings.php:167
 msgid "Fee in cents:"
 msgstr "Toeslag in aantal cent:"
 
-#: admin/settings.php:202
+#: admin/settings.php:213
 msgid "Default selection:"
 msgstr "Standaardselectie:"
 
-#: admin/settings.php:203
+#: admin/settings.php:214
 msgid "Customer chooses packaging"
 msgstr "Klant kiest tussen herbruikbaar of eenmalig"
 
 #: admin/order.php:28
-#: admin/settings.php:205
+#: admin/settings.php:216
 msgid "Reusable packaging"
 msgstr "Herbruikbare verzendverpakking"
 
 #: admin/order.php:43
-#: admin/settings.php:206
-#: checkout/checkout.php:166
+#: admin/settings.php:217
+#: checkout/checkout.php:175
 msgid "Disposable packaging"
 msgstr "Wegwerpverpakking"
 
-#: admin/settings.php:233
+#: admin/settings.php:244
 msgid "Will open in a new tab when the customer clicks the information button. Defaults to BOXO Return homepage."
 msgstr "Wordt geopend in een nieuw tabblad wanneer de klant op de informatieknop klikt. Standaard wordt de BOXO Return-homepagina geopend."
 
-#: admin/settings.php:258
+#: admin/settings.php:269
 msgid "All products"
 msgstr "Alle producten"
 
-#: admin/settings.php:259
+#: admin/settings.php:270
 msgid "All products except:"
 msgstr "Alle producten behalve:"
 
-#: admin/settings.php:260
+#: admin/settings.php:271
 msgid "Only these products:"
 msgstr "Alleen specifieke producten:"
 
-#: admin/settings.php:204
+#: admin/settings.php:215
 msgid "Always use reusable packaging when possible"
 msgstr "Gebruik altijd herbruikbaar indien mogelijk"
 
@@ -142,31 +142,47 @@ msgid "Product name"
 msgstr "Productnaam"
 
 #: admin/order.php:21
-#: checkout/checkout.php:89
-#: checkout/checkout.php:90
+#: checkout/checkout.php:91
+#: checkout/checkout.php:92
 msgid "Packaging"
 msgstr "Verzendverpakking"
 
-#: checkout/checkout.php:111
+#: checkout/checkout.php:120
 msgid "Reusable"
 msgstr "Herbruikbaar"
 
-#: checkout/checkout.php:109
+#: checkout/checkout.php:118
 msgid "deposit"
 msgstr "statiegeld"
 
-#: checkout/checkout.php:130
+#: checkout/checkout.php:139
 msgid "Disposable"
 msgstr "Eenmalig"
 
-#: checkout/checkout.php:158
+#: checkout/checkout.php:167
 msgid "Deposit"
 msgstr "Statiegeld"
 
-#: checkout/checkout.php:114
+#: checkout/checkout.php:123
 msgid "We'll send your order in reusable packaging. Return the packaging at a return point to get your deposit back right away. Click for more information."
 msgstr "We versturen je bestelling in een herbruikbare verzendverpakking. Lever de verpakking in bij een inleverpunt en ontvang direct je statiegeld terug. Klik voor meer informatie."
 
-#: checkout/checkout.php:191
+#: checkout/checkout.php:200
 msgid "Select a packaging option."
 msgstr "Selecteer een verzendverpakking."
+
+#: admin/settings.php:109
+msgid "Cart limit"
+msgstr "Productenlimiet"
+
+#: admin/settings.php:311
+msgid "Enable cart limit"
+msgstr "Activeer productenlimiet"
+
+#: admin/settings.php:312
+msgid "If enabled, reusable packaging will not be available when the cart exceeds the set amount of items."
+msgstr "Wanneer deze optie is ingeschakeld wordt geen herbruikbare verpakking aangeboden voor orders met meer dan dit aantal items."
+
+#: admin/settings.php:314
+msgid "Max items:"
+msgstr "Max aantal items:"
