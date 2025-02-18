@@ -45,16 +45,18 @@ if (!class_exists('Boxo_Checkout')) {
             $cart_products_safe = esc_attr(implode(',', array_map(fn($item) => $item['product_id'], WC()->cart->cart_contents)));
             $cart_item_count_safe = esc_attr(WC()->cart->get_cart_contents_count());
             $shop_country_safe = esc_attr(WC()->countries->get_base_country());
-            $reusable_checked_attr_safe = esc_attr(Boxo_Options::default_packaging() === 'reusable' ? 'checked' : '');
-            $disposable_checked_attr_safe = esc_attr(Boxo_Options::default_packaging() === 'disposable' ? 'checked' : '');
+            $reusable_checked_attr_safe = esc_attr(Boxo_Options::default_packaging() === Boxo_Constants::PACKAGING_REUSABLE ? 'checked' : '');
+            $disposable_checked_attr_safe = esc_attr(Boxo_Options::default_packaging() === Boxo_Constants::PACKAGING_DISPOSABLE ? 'checked' : '');
 
             $reusable_label = self::reusable_label();
             $disposable_label = self::disposable_label();
+            $reusable_safe = esc_attr(Boxo_Constants::PACKAGING_REUSABLE);
+            $disposable_safe = esc_attr(Boxo_Constants::PACKAGING_DISPOSABLE);
 
             $options = Boxo_Options::selection_mode() === Boxo_Options::SELECTION_MODE_FORCE_REUSABLE ?
                 <<<HTML
                 $reusable_label 
-                <input name="boxo_packaging" value="reusable" hidden />
+                <input name="boxo_packaging" value="$reusable_safe" hidden />
                 HTML
                 :
                 <<<HTML
@@ -65,7 +67,7 @@ if (!class_exists('Boxo_Checkout')) {
                             name="boxo_packaging" 
                             class="shipping_method" 
                             type="radio" 
-                            value="reusable" 
+                            value="$reusable_safe" 
                             $reusable_checked_attr_safe 
                         />
                         <label for="boxo_packaging_reusable">
@@ -78,7 +80,7 @@ if (!class_exists('Boxo_Checkout')) {
                             name="boxo_packaging" 
                             class="shipping_method" 
                             type="radio" 
-                            value="disposable" 
+                            value="$disposable_safe" 
                             $disposable_checked_attr_safe 
                         />
                         <label for="boxo_packaging_disposable">
@@ -162,7 +164,7 @@ if (!class_exists('Boxo_Checkout')) {
                 return;
             }
 
-            if ($post_data['boxo_packaging'] === 'reusable') {
+            if ($post_data['boxo_packaging'] === Boxo_Constants::PACKAGING_REUSABLE) {
                 WC()->cart->add_fee(
                     __('Deposit', 'boxo-return'),
                     Boxo_Options::deposit_cents() / 100,
@@ -208,7 +210,7 @@ if (!class_exists('Boxo_Checkout')) {
 
             $order = wc_get_order($order_id);
             $boxo_available = !empty($_POST['boxo_packaging']);
-            $boxo_packaging = $boxo_available ? sanitize_text_field($_POST['boxo_packaging']) : 'disposable';
+            $boxo_packaging = $boxo_available ? sanitize_text_field($_POST['boxo_packaging']) : Boxo_Constants::PACKAGING_DISPOSABLE;
             $order->update_meta_data('boxo_packaging', $boxo_packaging);
             $order->save_meta_data();
         }

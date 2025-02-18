@@ -11,8 +11,8 @@ if (!class_exists('Boxo_Options')) {
         public const PRODUCT_ALLOW_MODE_INCLUDED_ONLY = 'included_only';
         public const SELECTION_MODE_CHOICE = 'choice';
         public const SELECTION_MODE_FORCE_REUSABLE = 'force_reusable';
-        public const DEFAULT_PACKAGING_REUSABLE = 'reusable';
-        public const DEFAULT_PACKAGING_DISPOSABLE = 'disposable';
+        public const DEFAULT_PACKAGING_REUSABLE = Boxo_Constants::PACKAGING_REUSABLE;
+        public const DEFAULT_PACKAGING_DISPOSABLE = Boxo_Constants::PACKAGING_DISPOSABLE;
 
         private const DEFAULT_OPTIONS = [
             'api_key' => '',

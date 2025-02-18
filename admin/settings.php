@@ -13,6 +13,7 @@ add_action('admin_enqueue_scripts', 'Boxo_Settings::enqueue_scripts');
 // When saving, make sure checkbox input is saved as boolean
 add_filter('pre_update_option_boxo_options', function ($val) {
     $val['disposable_fee_enabled'] = isset($val['disposable_fee_enabled']) ? true : false;
+    $val['cart_limit_enabled'] = isset($val['cart_limit_enabled']) ? true : false;
     return $val;
 }, 10, 1);
 

@@ -1,14 +1,20 @@
 <?php
 if (!defined('ABSPATH')) {
-    // Exit if accessed directly
+    // Exit if accessed directly.
     exit;
 }
 
-// Run on order page init
+// Run on order page init.
 add_action('admin_init', 'Boxo_Order::init');
 
-// Add boxo selection to admin order detail page
-add_action('woocommerce_admin_order_data_after_shipping_address', 'Boxo_Order::show_order_meta', 10);
+// Add packaging to admin order detail page.
+add_action('woocommerce_admin_order_data_after_shipping_address', 'Boxo_Order::order_detail_add_packaging', 10);
+
+// Add packaging to order data so that it can be used in the order preview template.
+add_filter('woocommerce_admin_order_preview_get_order_details', 'Boxo_Order::order_preview_add_packaging_data', 10, 2);
+
+// Add packaging to admin order preview.
+add_action('woocommerce_admin_order_preview_start', 'Boxo_Order::order_preview_add_packaging', 10);
 
 if (!class_exists('Boxo_Order')) {
     class Boxo_Order {
@@ -16,39 +22,73 @@ if (!class_exists('Boxo_Order')) {
             wp_enqueue_style('boxo_order', plugins_url('order.css', __FILE__));
         }
 
-        public static function show_order_meta($order) {
+        public static function order_preview_add_packaging_data($data, $order) {
+            if ($packaging = $order->get_meta('boxo_packaging')) {
+                $data['boxo_packaging'] = $packaging;
+            }
+            return $data;
+        }
+
+        public static function order_preview_add_packaging() {
+            $title_safe = esc_html__('Packaging', 'boxo-return');
+            $reusable_safe = esc_html(Boxo_Constants::PACKAGING_REUSABLE);
+            $disposable_safe = esc_html(Boxo_Constants::PACKAGING_DISPOSABLE);
+            $reusable_label = self::reusable_label();
+            $disposable_label = self::disposable_label();
+
+            // Because $order is not available in this function, 
+            // templating conditionals are used to render the correct label.
+            echo <<<HTML
+            <div class="wc-order-preview-addresses">
+                <div class="wc-order-preview-address">
+                    <h2>$title_safe</h2>
+                    <# if ( data.boxo_packaging == '$reusable_safe' ) { #>
+                        $reusable_label
+                    <# } #>
+                    <# if ( data.boxo_packaging == '$disposable_safe' ) { #>
+                        $disposable_label
+                    <# } #>
+                </div>
+            </div>
+            HTML;
+        }
+
+        public static function order_detail_add_packaging($order) {
             $packaging = $order->get_meta('boxo_packaging', true);
             $title_safe = esc_html__('Packaging', 'boxo-return');
 
-            if (
-                $packaging === 'reusable'
-                || $packaging === 'true' // Added for backwards compatibility, can be removed at a later moment.
-            ) {
-                $heart_icon_safe = file_get_contents(WP_PLUGIN_DIR . '/boxo-return/icons/heart.svg');
-                $packaging_safe = esc_html__('Reusable packaging', 'boxo-return');
-                echo <<<HTML
-                <h3>$title_safe</h3><br>
-                <div class="boxo_packaging-info">
-                    <span class="boxo_packaging-icon">$heart_icon_safe</span> 
-                    $packaging_safe
-                </div>
-                HTML;
-                return;
+            $packaging_label = "";
+            switch ($packaging) {
+                case Boxo_Constants::PACKAGING_REUSABLE:
+                    $packaging_label = self::reusable_label();
+                    break;
+                case Boxo_Constants::PACKAGING_DISPOSABLE:
+                    $packaging_label = self::disposable_label();
+                    break;
+                default:
+                    // If the order was placed when BOXO Return was not active, show an empty packaging field.
+                    break;
             }
 
-            if (
-                $packaging === 'disposable'
-                || $packaging === 'false' // Added for backwards compatibility, can be removed at a later moment.
-            ) {
-                $packaging_safe = esc_html__('Disposable packaging', 'boxo-return');
-                echo <<<HTML
-                <h3>$title_safe</h3><br>
-                $packaging_safe 
-                HTML;
-                return;
-            }
+            echo <<<HTML
+            <h3>$title_safe</h3><br>
+            $packaging_label 
+            HTML;
+        }
 
-            // If the order was placed when BOXO Return was not active, do not echo anything.
+        private static function reusable_label() {
+            $heart_icon_safe = file_get_contents(WP_PLUGIN_DIR . '/boxo-return/icons/heart.svg');
+            $packaging_safe = esc_html__('Reusable packaging', 'boxo-return');
+            return <<<HTML
+            <div class="boxo_packaging-info">
+                <span class="boxo_packaging-icon">$heart_icon_safe</span> 
+                $packaging_safe
+            </div>
+            HTML;
+        }
+
+        private static function disposable_label() {
+            return esc_html__('Disposable packaging', 'boxo-return');
         }
     }
 }

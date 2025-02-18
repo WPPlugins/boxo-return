@@ -34,35 +34,35 @@ msgid "https://www.boxo.nu"
 msgstr "https://www.boxo.nu"
 
 #: admin/admin.php:58
-#: admin/settings.php:30
+#: admin/settings.php:31
 msgid "Settings"
 msgstr "Instellingen"
 
-#: admin/settings.php:37
+#: admin/settings.php:38
 msgid "API Key"
 msgstr "API-key"
 
-#: admin/settings.php:49
+#: admin/settings.php:50
 msgid "Deposit amount in cents"
 msgstr "Statiegeld in aantal cent"
 
-#: admin/settings.php:61
+#: admin/settings.php:62
 msgid "Disposable packaging fee"
 msgstr "Toeslag eenmalige verpakking"
 
-#: admin/settings.php:73
+#: admin/settings.php:74
 msgid "Packaging selection"
 msgstr "Verpakking selecteren"
 
-#: admin/settings.php:85
+#: admin/settings.php:86
 msgid "URL to information page (optional)"
 msgstr "Informatiepagina (optioneel)"
 
-#: admin/settings.php:97
+#: admin/settings.php:98
 msgid "Allowed in reusable packaging"
 msgstr "Beschikbaar in herbruikbare verpakking"
 
-#: admin/settings.php:138
+#: admin/settings.php:139
 msgid "Enter the API key provided by BOXO Return."
 msgstr "Voer de API-key in die je hebt ontvangen van BOXO Return."
 
@@ -86,54 +86,54 @@ msgstr "Geen producten gevonden."
 msgid "Remove"
 msgstr "Verwijderen"
 
-#: admin/settings.php:164
+#: admin/settings.php:165
 msgid "Enable disposable packaging fee"
 msgstr "Toeslag eenmalige verpakking inschakelen"
 
-#: admin/settings.php:165
+#: admin/settings.php:166
 msgid "If enabled, a fee is charged when the customer does not select reusable packaging."
 msgstr "Wanneer deze optie is ingeschakeld wordt er een toeslag gerekend aan klanten die niet voor een herbruikbare verpakking kiezen."
 
-#: admin/settings.php:167
+#: admin/settings.php:168
 msgid "Fee in cents:"
 msgstr "Toeslag in aantal cent:"
 
-#: admin/settings.php:213
+#: admin/settings.php:214
 msgid "Default selection:"
 msgstr "Standaardselectie:"
 
-#: admin/settings.php:214
+#: admin/settings.php:215
 msgid "Customer chooses packaging"
 msgstr "Klant kiest tussen herbruikbaar of eenmalig"
 
-#: admin/order.php:28
-#: admin/settings.php:216
+#: admin/order.php:81
+#: admin/settings.php:217
 msgid "Reusable packaging"
 msgstr "Herbruikbare verzendverpakking"
 
-#: admin/order.php:43
-#: admin/settings.php:217
-#: checkout/checkout.php:175
+#: admin/order.php:91
+#: admin/settings.php:218
+#: checkout/checkout.php:177
 msgid "Disposable packaging"
 msgstr "Wegwerpverpakking"
 
-#: admin/settings.php:244
+#: admin/settings.php:245
 msgid "Will open in a new tab when the customer clicks the information button. Defaults to BOXO Return homepage."
 msgstr "Wordt geopend in een nieuw tabblad wanneer de klant op de informatieknop klikt. Standaard wordt de BOXO Return-homepagina geopend."
 
-#: admin/settings.php:269
+#: admin/settings.php:270
 msgid "All products"
 msgstr "Alle producten"
 
-#: admin/settings.php:270
+#: admin/settings.php:271
 msgid "All products except:"
 msgstr "Alle producten behalve:"
 
-#: admin/settings.php:271
+#: admin/settings.php:272
 msgid "Only these products:"
 msgstr "Alleen specifieke producten:"
 
-#: admin/settings.php:215
+#: admin/settings.php:216
 msgid "Always use reusable packaging when possible"
 msgstr "Gebruik altijd herbruikbaar indien mogelijk"
 
@@ -141,48 +141,49 @@ msgstr "Gebruik altijd herbruikbaar indien mogelijk"
 msgid "Product name"
 msgstr "Productnaam"
 
-#: admin/order.php:21
-#: checkout/checkout.php:91
-#: checkout/checkout.php:92
+#: admin/order.php:33
+#: admin/order.php:58
+#: checkout/checkout.php:93
+#: checkout/checkout.php:94
 msgid "Packaging"
 msgstr "Verzendverpakking"
 
-#: checkout/checkout.php:120
+#: checkout/checkout.php:122
 msgid "Reusable"
 msgstr "Herbruikbaar"
 
-#: checkout/checkout.php:118
+#: checkout/checkout.php:120
 msgid "deposit"
 msgstr "statiegeld"
 
-#: checkout/checkout.php:139
+#: checkout/checkout.php:141
 msgid "Disposable"
 msgstr "Eenmalig"
 
-#: checkout/checkout.php:167
+#: checkout/checkout.php:169
 msgid "Deposit"
 msgstr "Statiegeld"
 
-#: checkout/checkout.php:123
+#: checkout/checkout.php:125
 msgid "We'll send your order in reusable packaging. Return the packaging at a return point to get your deposit back right away. Click for more information."
 msgstr "We versturen je bestelling in een herbruikbare verzendverpakking. Lever de verpakking in bij een inleverpunt en ontvang direct je statiegeld terug. Klik voor meer informatie."
 
-#: checkout/checkout.php:200
+#: checkout/checkout.php:202
 msgid "Select a packaging option."
 msgstr "Selecteer een verzendverpakking."
 
-#: admin/settings.php:109
+#: admin/settings.php:110
 msgid "Cart limit"
 msgstr "Productenlimiet"
 
-#: admin/settings.php:311
+#: admin/settings.php:312
 msgid "Enable cart limit"
 msgstr "Activeer productenlimiet"
 
-#: admin/settings.php:312
+#: admin/settings.php:313
 msgid "If enabled, reusable packaging will not be available when the cart exceeds the set amount of items."
 msgstr "Wanneer deze optie is ingeschakeld wordt geen herbruikbare verpakking aangeboden voor orders met meer dan dit aantal items."
 
-#: admin/settings.php:314
+#: admin/settings.php:315
 msgid "Max items:"
 msgstr "Max aantal items:"
