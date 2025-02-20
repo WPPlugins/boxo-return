@@ -4,8 +4,20 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-// Run on order page init.
+// Run on admin page init.
 add_action('admin_init', 'Boxo_Order::init');
+
+// Add packaging column to admin orders list (HPOS orders).
+add_filter('manage_woocommerce_page_wc-orders_columns', 'Boxo_Order::order_list_add_packaging_column');
+
+// Add packaging column to admin orders list (legacy CPT orders).
+add_filter('manage_edit-shop_order_columns', 'Boxo_Order::order_list_add_packaging_column');
+
+// Populate packaging column (HPOS orders).
+add_action('manage_woocommerce_page_wc-orders_custom_column', 'Boxo_Order::order_list_populate_column_hpos', 10, 2);
+
+// Populate packaging column (legacy CPT orders).
+add_action('manage_posts_custom_column', 'Boxo_Order::order_list_populate_column_cpt', 10, 2);
 
 // Add packaging to admin order detail page.
 add_action('woocommerce_admin_order_data_after_shipping_address', 'Boxo_Order::order_detail_add_packaging', 10);
@@ -20,6 +32,41 @@ if (!class_exists('Boxo_Order')) {
     class Boxo_Order {
         public static function init() {
             wp_enqueue_style('boxo_order', plugins_url('order.css', __FILE__));
+        }
+
+        public static function order_list_add_packaging_column($columns) {
+            $columns['boxo_packaging'] = esc_html__('Packaging', 'boxo-return');
+            return $columns;
+        }
+
+        public static function order_list_populate_column_hpos($column_name, $order) {
+            if ($column_name === 'boxo_packaging') {
+                self::populate_column($order);
+            }
+        }
+
+        public static function order_list_populate_column_cpt($column_name, $order_id) {
+            $order = wc_get_order($order_id);
+            if ($column_name === 'boxo_packaging') {
+                self::populate_column($order);
+            }
+        }
+
+        public static function populate_column($order) {
+            $packaging = $order->get_meta('boxo_packaging');
+            $cell = "";
+            switch ($packaging) {
+                case Boxo_Constants::PACKAGING_REUSABLE:
+                    $cell = esc_html__('Reusable', 'boxo-return');
+                    break;
+                case Boxo_Constants::PACKAGING_DISPOSABLE:
+                    $cell = esc_html__('Disposable', 'boxo-return');
+                    break;
+                default:
+                    // If the order was placed when BOXO Return was not active, leave packaging field empty.
+                    break;
+            }
+            echo $cell;
         }
 
         public static function order_preview_add_packaging_data($data, $order) {
