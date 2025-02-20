@@ -43,6 +43,7 @@ if (!class_exists('Boxo_ProductPicker')) {
             $nonce_safe = esc_js(wp_create_nonce('boxo'));
             $search_label_safe = esc_html__('Add a product:', 'boxo-return');
             $search_placeholder_safe = esc_attr__('Product name', 'boxo-return');
+            $loading_indicator_url_safe = esc_attr__(admin_url('images/loading.gif'));
             $no_results_safe = esc_html__('No products found.', 'boxo-return');
             $remove_safe = esc_html__('Remove', 'boxo-return');
 
@@ -61,7 +62,13 @@ if (!class_exists('Boxo_ProductPicker')) {
                         aria-controls="bxpp_$name_safe-search-results"
                         placeholder="$search_placeholder_safe" 
                         x-model.debounce.300="keyword"
+                        x-on:keydown.enter="handleEnterPress"
                     >
+                    <img 
+                        src="$loading_indicator_url_safe" 
+                        alt="Loading indicator"
+                        x-show="loading"
+                    > 
                     </label>
                     <ul id="bxpp_$name_safe-search-results" class="bxpp_search-results" role="listbox">
                         <template x-for="product in searchResults">

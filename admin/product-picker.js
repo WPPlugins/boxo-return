@@ -14,6 +14,7 @@ document.addEventListener('alpine:init', () => {
     // State:
     selectedProducts: initialProducts,
     keyword: '',
+    loading: false,
     searchResults: [],
 
     // Derived state:
@@ -29,21 +30,37 @@ document.addEventListener('alpine:init', () => {
 
     // Methods:
     async searchProducts() {
-      const params = new URLSearchParams({
-        action: 'boxo_product_search',
-        _ajax_nonce: nonce,
-        keyword: this.keyword,
-        skip: this.selectedProducts.map((p) => p.id).join(',')
-      })
+      this.loading = true
 
-      const res = await fetch(ajaxUrl + '?' + params.toString())
-      if (!res.ok) {
-        console.error('[BOXO Return] Search products: ' + res.status + ' ' + res.statusText)
-        this.searchResults = []
-        return
+      try {
+        const params = new URLSearchParams({
+          action: 'boxo_product_search',
+          _ajax_nonce: nonce,
+          keyword: this.keyword,
+          skip: this.selectedProducts.map((p) => p.id).join(',')
+        })
+
+        const res = await fetch(ajaxUrl + '?' + params.toString())
+        if (!res.ok) {
+          console.error('[BOXO Return] Search products: ' + res.status + ' ' + res.statusText)
+          this.searchResults = []
+          return
+        }
+        this.searchResults = await res.json()
+      } catch (err) {
+        console.error(err)
+      } finally {
+        this.loading = false
       }
+    },
 
-      this.searchResults = await res.json()
+    /**
+     *
+     * @param {KeyboardEvent} e
+     */
+    handleEnterPress(e) {
+      // Prevent parent form submit.
+      e.preventDefault()
     },
 
     /**

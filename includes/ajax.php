@@ -1,6 +1,8 @@
 <?php
 if (!class_exists('Boxo_Ajax')) {
     class Boxo_Ajax {
+        private const MAX_ITEMS = 100;
+
         /**
          * Searches for WooCommerce products.
          * 
@@ -16,22 +18,27 @@ if (!class_exists('Boxo_Ajax')) {
             check_ajax_referer('boxo');
 
             $keyword = $_GET['keyword'];
-            $query_args = array(
-                'post_type'      => 'product',
-                'post_status'    => ['publish', 'private'],
-                // If s is not supplied, the first items are returned.
-                's'              => $keyword,
-                'posts_per_page' => 10,
-            );
+            $skip = $_GET['skip'];
 
-            $skip_ids = $_GET['skip'];
-            if ($skip_ids) {
-                $query_args['post__not_in'] = explode(',', $skip_ids);
-            }
+            global $wpdb;
+            $skip_ids = explode(',', $skip);
+            $skip_ids_safe = implode(",", array_map(fn($id) => esc_sql($id), $skip_ids));
+            $query = "SELECT ID FROM {$wpdb->prefix}posts
+                         WHERE post_type = 'product'"
+                . ($skip_ids_safe ? " AND ID NOT IN ($skip_ids_safe)" : "") .
+                " AND post_status != 'trash'
+                         AND post_title LIKE %s
+                         ORDER BY post_title ASC
+                         LIMIT %d";
+            $rows = $wpdb->get_results($wpdb->prepare(
+                $query,
+                // If keyword is empty, the first items are returned.
+                '%' . $keyword . '%',
+                self::MAX_ITEMS
+            ), ARRAY_A);
 
-            $posts = get_posts($query_args);
-            $products = array_map(function ($post) {
-                $product = wc_get_product($post->ID);
+            $products = array_map(function ($row) {
+                $product = wc_get_product($row['ID']);
                 return [
                     'id' => $product->get_id(),
                     'title' => $product->get_title(),
@@ -40,7 +47,7 @@ if (!class_exists('Boxo_Ajax')) {
                         [30, 30],
                     )[0],
                 ];
-            }, $posts);
+            }, $rows);
 
             wp_send_json($products);
             wp_die();

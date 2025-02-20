@@ -23,11 +23,14 @@
 }
 
 .bxpp_search-results {
+  z-index: 999;
   display: none;
   position: absolute;
   top: calc(100% + 5px);
   width: 100%;
   max-width: 600px;
+  max-height: 330px;
+  overflow: scroll;
   border: 1px solid #8c8f94;
   background-color: white;
 }
