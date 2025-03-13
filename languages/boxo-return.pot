@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2.
 msgid ""
 msgstr ""
-"Project-Id-Version: BOXO Return 0.0.32\n"
+"Project-Id-Version: BOXO Return 0.0.35\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/boxo-return\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2025-02-15T20:00:47+00:00\n"
+"POT-Creation-Date: 2025-03-10T06:55:41+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: boxo-return\n"
@@ -47,19 +47,30 @@ msgstr ""
 msgid "Settings"
 msgstr ""
 
-#: admin/order.php:33
-#: admin/order.php:58
+#: admin/order.php:38
+#: admin/order.php:80
+#: admin/order.php:105
 #: checkout/checkout.php:93
 #: checkout/checkout.php:94
 msgid "Packaging"
 msgstr ""
 
-#: admin/order.php:81
+#: admin/order.php:60
+#: checkout/checkout.php:122
+msgid "Reusable"
+msgstr ""
+
+#: admin/order.php:63
+#: checkout/checkout.php:141
+msgid "Disposable"
+msgstr ""
+
+#: admin/order.php:128
 #: admin/settings.php:217
 msgid "Reusable packaging"
 msgstr ""
 
-#: admin/order.php:91
+#: admin/order.php:138
 #: admin/settings.php:218
 #: checkout/checkout.php:177
 msgid "Disposable packaging"
@@ -73,11 +84,11 @@ msgstr ""
 msgid "Product name"
 msgstr ""
 
-#: admin/product-picker.php:46
+#: admin/product-picker.php:47
 msgid "No products found."
 msgstr ""
 
-#: admin/product-picker.php:47
+#: admin/product-picker.php:48
 msgid "Remove"
 msgstr ""
 
@@ -169,16 +180,8 @@ msgstr ""
 msgid "deposit"
 msgstr ""
 
-#: checkout/checkout.php:122
-msgid "Reusable"
-msgstr ""
-
 #: checkout/checkout.php:125
 msgid "We'll send your order in reusable packaging. Return the packaging at a return point to get your deposit back right away. Click for more information."
-msgstr ""
-
-#: checkout/checkout.php:141
-msgid "Disposable"
 msgstr ""
 
 #: checkout/checkout.php:169

@@ -78,11 +78,11 @@ msgstr "Opslaan"
 msgid "Add a product:"
 msgstr "Product toevoegen:"
 
-#: admin/product-picker.php:46
+#: admin/product-picker.php:47
 msgid "No products found."
 msgstr "Geen producten gevonden."
 
-#: admin/product-picker.php:47
+#: admin/product-picker.php:48
 msgid "Remove"
 msgstr "Verwijderen"
 
@@ -106,12 +106,12 @@ msgstr "Standaardselectie:"
 msgid "Customer chooses packaging"
 msgstr "Klant kiest tussen herbruikbaar of eenmalig"
 
-#: admin/order.php:81
+#: admin/order.php:128
 #: admin/settings.php:217
 msgid "Reusable packaging"
 msgstr "Herbruikbare verzendverpakking"
 
-#: admin/order.php:91
+#: admin/order.php:138
 #: admin/settings.php:218
 #: checkout/checkout.php:177
 msgid "Disposable packaging"
@@ -141,13 +141,15 @@ msgstr "Gebruik altijd herbruikbaar indien mogelijk"
 msgid "Product name"
 msgstr "Productnaam"
 
-#: admin/order.php:33
-#: admin/order.php:58
+#: admin/order.php:38
+#: admin/order.php:80
+#: admin/order.php:105
 #: checkout/checkout.php:93
 #: checkout/checkout.php:94
 msgid "Packaging"
 msgstr "Verzendverpakking"
 
+#: admin/order.php:60
 #: checkout/checkout.php:122
 msgid "Reusable"
 msgstr "Herbruikbaar"
@@ -156,6 +158,7 @@ msgstr "Herbruikbaar"
 msgid "deposit"
 msgstr "statiegeld"
 
+#: admin/order.php:63
 #: checkout/checkout.php:141
 msgid "Disposable"
 msgstr "Eenmalig"
@@ -182,7 +185,7 @@ msgstr "Activeer productenlimiet"
 
 #: admin/settings.php:313
 msgid "If enabled, reusable packaging will not be available when the cart exceeds the set amount of items."
-msgstr "Wanneer deze optie is ingeschakeld wordt geen herbruikbare verpakking aangeboden voor orders met meer dan dit aantal items."
+msgstr "Wanneer deze optie is ingeschakeld wordt er geen herbruikbare verpakking aangeboden voor orders met meer dan dit aantal items."
 
 #: admin/settings.php:315
 msgid "Max items:"

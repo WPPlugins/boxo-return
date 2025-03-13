@@ -173,9 +173,13 @@ if (!class_exists('Boxo_Checkout')) {
                 return;
             }
             if (Boxo_Options::disposable_fee_enabled()) {
+                $feeInclTax = Boxo_Options::disposable_fee_cents() / 100;
+                $rates = WC_Tax::get_rates('');
+                $tax = array_sum(WC_Tax::calc_inclusive_tax($feeInclTax, $rates));
+                $feeExclTax = $feeInclTax - $tax;
                 WC()->cart->add_fee(
                     __('Disposable packaging', 'boxo-return'),
-                    Boxo_Options::disposable_fee_cents() / 100,
+                    $feeExclTax,
                     true // Disposable fee is taxable.
                 );
             }

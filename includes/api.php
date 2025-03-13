@@ -31,15 +31,25 @@ if (!class_exists('Boxo_Api')) {
          * changing the contents of the cart.
          */
         public function handle_boxo_available($req) {
+            function successResponse($available) {
+                $res = rest_ensure_response(['available' => $available]);
+                $res->set_status(200);
+                $res->set_headers(['Cache-Control' => 'no-store']);
+                return $res;
+            }
+            function errorResponse($status, $message) {
+                $res = rest_ensure_response($message);
+                $res->set_status($status);
+                return $res;
+            }
+
             $postal_code = $req['postal_code'];
             if (!$postal_code) {
                 wc_get_logger()->error(
                     "Missing query param: postal_code",
                     array('source' => 'boxo-return')
                 );
-                $res = rest_ensure_response('Missing query param: postal_code');
-                $res->set_status(400);
-                return $res;
+                return errorResponse(400, 'Missing query param: postal_code');
             }
 
             $log_info = fn($message) =>
@@ -56,22 +66,18 @@ if (!class_exists('Boxo_Api')) {
             $products = $req['products'];
             if (!$products) {
                 $log_error("Missing query param: products");
-                $res = rest_ensure_response('Missing query param: products');
-                $res->set_status(400);
-                return $res;
+                return errorResponse(400, 'Missing query param: products');
             }
 
             $item_count = $req['item_count'];
             if (!$item_count) {
                 $log_error("Missing query param: item_count");
-                $res = rest_ensure_response('Missing query param: item_count');
-                $res->set_status(400);
-                return $res;
+                return errorResponse(400, 'Missing query param: item_count');
             }
 
             if (Boxo_Options::cart_limit_enabled() && $item_count > Boxo_Options::cart_limit()) {
                 $log_info('Item count exceeds cart limit.');
-                return ['available' => false];
+                return successResponse(false);
             }
 
             $allow_mode = Boxo_Options::product_allow_mode();
@@ -81,7 +87,7 @@ if (!class_exists('Boxo_Api')) {
                 foreach ($productIds as $id) {
                     if (in_array($id, $excluded)) {
                         $log_info('Product not allowed: ' . $id);
-                        return ['available' => false];
+                        return successResponse(false);
                     }
                 }
             }
@@ -91,16 +97,14 @@ if (!class_exists('Boxo_Api')) {
                 foreach ($productIds as $id) {
                     if (!in_array($id, $included)) {
                         $log_info('Product not allowed: ' . $id);
-                        return ['available' => false];
+                        return successResponse(false);
                     }
                 }
             }
 
             if (!preg_match('/^\d{4}[a-z,A-Z]{2}$/', $postal_code)) {
                 $log_error('Invalid postal code');
-                $res = rest_ensure_response('Invalid postal code');
-                $res->set_status(400);
-                return $res;
+                return errorResponse(400, 'Invalid postal code');
             }
 
             $url = $this->boxo_return_base_url . "/service-available/$postal_code";
@@ -108,9 +112,7 @@ if (!class_exists('Boxo_Api')) {
 
             if (is_wp_error($boxo_res)) {
                 $log_error('wp_remote_get error: ' . wp_json_encode($boxo_res->errors));
-                $res = rest_ensure_response('Internal server error');
-                $res->set_status(500);
-                return $res;
+                return errorResponse(500, 'Internal server error');
             }
 
             if ($boxo_res['response']['code'] !== 200) {
@@ -122,26 +124,22 @@ if (!class_exists('Boxo_Api')) {
                     'Response:',
                     wp_json_encode($boxo_res)
                 ]));
-                $res = rest_ensure_response('Internal server error');
-                $res->set_status(500);
-                return $res;
+                return errorResponse(500, 'Internal server error');
             };
 
             $body = json_decode(wp_remote_retrieve_body($boxo_res));
             $available = $body->available;
             if (!is_bool($available)) {
                 $log_error('Unexpected response: ' . wp_json_encode($boxo_res));
-                $res = rest_ensure_response('Internal server error');
-                $res->set_status(500);
-                return $res;
+                return errorResponse(500, 'Internal server error');
             }
 
             if ($available) {
                 $log_info('Available');
-                return ['available' => true];
+                return successResponse(true);
             }
             $log_info('Not available');
-            return ['available' => false];
+            return successResponse(false);
         }
 
         public function has_permission() {

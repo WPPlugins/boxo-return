@@ -59,7 +59,7 @@ if (!class_exists('Boxo_Options')) {
         }
 
         /**
-         * @return bool Optional fee for disposable packaging in cents.
+         * @return bool Optional fee for disposable packaging in cents. The fee is taxable and the amount is considered to include any taxes.
          */
         public static function disposable_fee_cents() {
             return self::option("disposable_fee_cents");
