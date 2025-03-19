@@ -48,7 +48,7 @@ msgstr "Statiegeld in aantal cent"
 
 #: admin/settings.php:62
 msgid "Disposable packaging fee"
-msgstr "Toeslag eenmalige verpakking"
+msgstr "Toeslag wegwerpverpakking"
 
 #: admin/settings.php:74
 msgid "Packaging selection"
@@ -88,7 +88,7 @@ msgstr "Verwijderen"
 
 #: admin/settings.php:165
 msgid "Enable disposable packaging fee"
-msgstr "Toeslag eenmalige verpakking inschakelen"
+msgstr "Toeslag wegwerpverpakking inschakelen"
 
 #: admin/settings.php:166
 msgid "If enabled, a fee is charged when the customer does not select reusable packaging."
@@ -104,7 +104,7 @@ msgstr "Standaardselectie:"
 
 #: admin/settings.php:215
 msgid "Customer chooses packaging"
-msgstr "Klant kiest tussen herbruikbaar of eenmalig"
+msgstr "Klant kiest tussen herbruikbaar of wegwerp"
 
 #: admin/order.php:128
 #: admin/settings.php:217
@@ -113,7 +113,7 @@ msgstr "Herbruikbare verzendverpakking"
 
 #: admin/order.php:138
 #: admin/settings.php:218
-#: checkout/checkout.php:177
+#: checkout/checkout.php:181
 msgid "Disposable packaging"
 msgstr "Wegwerpverpakking"
 
@@ -161,7 +161,7 @@ msgstr "statiegeld"
 #: admin/order.php:63
 #: checkout/checkout.php:141
 msgid "Disposable"
-msgstr "Eenmalig"
+msgstr "Wegwerp"
 
 #: checkout/checkout.php:169
 msgid "Deposit"
@@ -171,7 +171,7 @@ msgstr "Statiegeld"
 msgid "We'll send your order in reusable packaging. Return the packaging at a return point to get your deposit back right away. Click for more information."
 msgstr "We versturen je bestelling in een herbruikbare verzendverpakking. Lever de verpakking in bij een inleverpunt en ontvang direct je statiegeld terug. Klik voor meer informatie."
 
-#: checkout/checkout.php:202
+#: checkout/checkout.php:206
 msgid "Select a packaging option."
 msgstr "Selecteer een verzendverpakking."
 

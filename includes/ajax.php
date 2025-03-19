@@ -24,12 +24,13 @@ if (!class_exists('Boxo_Ajax')) {
             $skip_ids = explode(',', $skip);
             $skip_ids_safe = implode(",", array_map(fn($id) => esc_sql($id), $skip_ids));
             $query = "SELECT ID FROM {$wpdb->prefix}posts
-                         WHERE post_type = 'product'"
+                        WHERE post_type = 'product'"
                 . ($skip_ids_safe ? " AND ID NOT IN ($skip_ids_safe)" : "") .
                 " AND post_status != 'trash'
-                         AND post_title LIKE %s
-                         ORDER BY post_title ASC
-                         LIMIT %d";
+                        AND post_status != 'auto-draft'
+                        AND post_title LIKE %s
+                        ORDER BY post_title ASC
+                        LIMIT %d";
             $rows = $wpdb->get_results($wpdb->prepare(
                 $query,
                 // If keyword is empty, the first items are returned.
