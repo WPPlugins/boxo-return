@@ -1,7 +1,7 @@
 <?php
 /*
 * Plugin Name: BOXO Return
-* Version: 0.0.37
+* Version: 0.0.38
 * Description: Allows customers to select reusable packaging during checkout.
 * Author: BOXO
 * Author URI: https://www.boxo.nu
@@ -18,6 +18,8 @@ if (!defined('ABSPATH')) {
     // Exit if accessed directly
     exit;
 }
+
+const BOXO_RETURN_PLUGIN_VERSION = "0.0.38";
 
 include plugin_dir_path(__FILE__) . 'includes/constants.php';
 include plugin_dir_path(__FILE__) . 'includes/options.php';

@@ -5,6 +5,11 @@ if (!(serverData instanceof HTMLDivElement)) {
   throw new Error('[BOXO Return] Could not get server data.')
 }
 
+const boxoVersion = serverData.getAttribute('data-boxo-version')
+if (!boxoVersion) {
+  throw new Error('[BOXO Return] Could not get Boxo version.')
+}
+
 const boxoAvailableUrl = serverData.getAttribute('data-boxo-available-url')
 if (!boxoAvailableUrl) {
   throw new Error('[BOXO Return] Could not get Boxo available URL.')
@@ -174,6 +179,7 @@ const handleChange = async () => {
 }
 
 const init = async () => {
+  console.info('[BOXO Return] ' + boxoVersion)
   // Must use jQuery for event handlers because propagation of certain events appears to be blocked.
   jQuery(function ($) {
     $(document.body).on(

@@ -41,6 +41,7 @@ if (!class_exists('Boxo_Checkout')) {
                 return;
             }
 
+            $boxo_version_safe = BOXO_RETURN_PLUGIN_VERSION;
             $boxo_available_url_safe = esc_url(rest_url('boxo/available'));
             $cart_products_safe = esc_attr(implode(',', array_map(fn($item) => $item['product_id'], WC()->cart->cart_contents)));
             $cart_item_count_safe = esc_attr(WC()->cart->get_cart_contents_count());
@@ -97,6 +98,7 @@ if (!class_exists('Boxo_Checkout')) {
             echo <<<HTML
             <div 
                 id="boxo-data" 
+                data-boxo-version="$boxo_version_safe" 
                 data-boxo-available-url="$boxo_available_url_safe" 
                 data-cart-products="$cart_products_safe" 
                 data-cart-item-count="$cart_item_count_safe"
