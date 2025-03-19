@@ -31,14 +31,19 @@ if (!class_exists('Boxo_Api')) {
          * changing the contents of the cart.
          */
         public function handle_boxo_available($req) {
-            function successResponse($available) {
-                $res = rest_ensure_response(['available' => $available]);
+            function successResponse($available, $reason) {
+                $res = rest_ensure_response([
+                    'available' => $available,
+                    'reason' => $reason,
+                ]);
                 $res->set_status(200);
                 $res->set_headers(['Cache-Control' => 'no-store']);
                 return $res;
             }
             function errorResponse($status, $message) {
-                $res = rest_ensure_response($message);
+                $res = rest_ensure_response([
+                    'error' => $message
+                ]);
                 $res->set_status($status);
                 return $res;
             }
@@ -76,8 +81,9 @@ if (!class_exists('Boxo_Api')) {
             }
 
             if (Boxo_Options::cart_limit_enabled() && $item_count > Boxo_Options::cart_limit()) {
-                $log_info('Item count exceeds cart limit.');
-                return successResponse(false);
+                $reason = 'Item count exceeds cart limit';
+                $log_info($reason);
+                return successResponse(false, $reason);
             }
 
             $allow_mode = Boxo_Options::product_allow_mode();
@@ -86,8 +92,9 @@ if (!class_exists('Boxo_Api')) {
                 $productIds = explode(',', $products);
                 foreach ($productIds as $id) {
                     if (in_array($id, $excluded)) {
-                        $log_info('Product not allowed: ' . $id);
-                        return successResponse(false);
+                        $reason = 'Product not allowed: ' . $id;
+                        $log_info($reason);
+                        return successResponse(false, $reason);
                     }
                 }
             }
@@ -96,8 +103,9 @@ if (!class_exists('Boxo_Api')) {
                 $productIds = explode(',', $products);
                 foreach ($productIds as $id) {
                     if (!in_array($id, $included)) {
-                        $log_info('Product not allowed: ' . $id);
-                        return successResponse(false);
+                        $reason = 'Product not allowed: ' . $id;
+                        $log_info($reason);
+                        return successResponse(false, $reason);
                     }
                 }
             }
@@ -136,10 +144,10 @@ if (!class_exists('Boxo_Api')) {
 
             if ($available) {
                 $log_info('Available');
-                return successResponse(true);
+                return successResponse(true, '');
             }
             $log_info('Not available');
-            return successResponse(false);
+            return successResponse(false, 'Not available at postal code');
         }
 
         public function has_permission() {

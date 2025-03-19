@@ -108,7 +108,7 @@ const applyState = () => {
  * Check whether Boxo is available for the current cart contents and a postal code.
  * @param {string} postalCode
  */
-const isBoxoAvailable = async (postalCode) => {
+const checkBoxoAvailable = async (postalCode) => {
   try {
     const url = new URL(boxoAvailableUrl)
     url.searchParams.set('postal_code', postalCode)
@@ -117,17 +117,24 @@ const isBoxoAvailable = async (postalCode) => {
 
     const res = await fetch(url.toString())
     if (!res.ok) {
-      console.error(`[BOXO Return] ${res.status} ${res.statusText}`)
+      const body = await res.json()
+      console.error(`[BOXO Return] ${res.status} ${body.error}`)
       return false
     }
 
-    const available = (await res.json()).available
+    const {available, reason} = await res.json()
     if (typeof available !== 'boolean') {
       console.error('[BOXO Return] Unexpected response')
       return false
     }
 
-    return available
+    if (!available) {
+      console.info('[BOXO Return] ' + reason)
+      return false
+    }
+
+    console.info('[BOXO Return] Available')
+    return true
   } catch (err) {
     console.error('[BOXO Return]', err)
     return false
@@ -173,7 +180,7 @@ const handleChange = async () => {
     return
   }
 
-  if (await isBoxoAvailable(postalCode)) {
+  if (await checkBoxoAvailable(postalCode)) {
     showBoxoContainer()
   }
 }
