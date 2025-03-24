@@ -37,6 +37,7 @@ if (!class_exists('Boxo_Checkout')) {
         }
 
         public static function add_packaging_field() {
+            // TODO: hier zat een error in?
             if (!Boxo_Checkout::should_load()) {
                 return;
             }

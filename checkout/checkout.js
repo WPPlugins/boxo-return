@@ -1,31 +1,14 @@
 import {parsePostalCode} from '../utils/utils.js'
 
-const serverData = document.getElementById('boxo-data')
-if (!(serverData instanceof HTMLDivElement)) {
-  throw new Error('[BOXO Return] Could not get server data.')
-}
-
-const boxoVersion = serverData.getAttribute('data-boxo-version')
-if (!boxoVersion) {
-  throw new Error('[BOXO Return] Could not get Boxo version.')
-}
-
-const boxoAvailableUrl = serverData.getAttribute('data-boxo-available-url')
-if (!boxoAvailableUrl) {
-  throw new Error('[BOXO Return] Could not get Boxo available URL.')
-}
-
-const cartProducts = serverData.getAttribute('data-cart-products')
-if (!cartProducts) {
-  throw new Error('[BOXO Return] Could not get cart products.')
-}
-
-const cartItemCount = serverData.getAttribute('data-cart-item-count')
-if (!cartItemCount) {
-  throw new Error('[BOXO Return] Could not get cart item count.')
-}
-
-const shopCountry = serverData.getAttribute('data-shop-country')
+/**
+ * Data added to the page by the plugin.
+ * @typedef {Object} PluginData
+ * @property {string} boxoVersion - The version of the Boxo Return plugin.
+ * @property {string} boxoAvailableUrl - The URL of the endpoint where Boxo availability can be checked.
+ * @property {string} cartProducts - A comma-separated list of IDs of the products currently in cart.
+ * @property {string} cartItemCount - The amount of items currently in cart.
+ * @property {string} shopCountry - The base country of the shop.
+ */
 
 /**
  * The state of the Boxo container is tracked so that it can be persisted through partial reloads triggered by WooCommerce.
@@ -106,14 +89,15 @@ const applyState = () => {
 
 /**
  * Check whether Boxo is available for the current cart contents and a postal code.
+ * @param {PluginData} pluginData
  * @param {string} postalCode
  */
-const checkBoxoAvailable = async (postalCode) => {
+const checkBoxoAvailable = async (pluginData, postalCode) => {
   try {
-    const url = new URL(boxoAvailableUrl)
+    const url = new URL(pluginData.boxoAvailableUrl)
     url.searchParams.set('postal_code', postalCode)
-    url.searchParams.set('products', cartProducts)
-    url.searchParams.set('item_count', cartItemCount)
+    url.searchParams.set('products', pluginData.cartProducts)
+    url.searchParams.set('item_count', pluginData.cartItemCount)
 
     const res = await fetch(url.toString())
     if (!res.ok) {
@@ -143,8 +127,9 @@ const checkBoxoAvailable = async (postalCode) => {
 
 /**
  * Check whether Boxo can be used and show or hide the packaging input accordingly.
+ * @param {PluginData} pluginData
  */
-const handleChange = async () => {
+const handleChange = async (pluginData) => {
   hideBoxoContainer()
 
   // If shipping address is different from billing address, use shipping address.
@@ -162,7 +147,7 @@ const handleChange = async () => {
   const country =
     countryInput instanceof HTMLSelectElement || countryInput instanceof HTMLInputElement
       ? countryInput.value
-      : shopCountry
+      : pluginData.shopCountry
   if (country !== 'NL') {
     return
   }
@@ -180,20 +165,60 @@ const handleChange = async () => {
     return
   }
 
-  if (await checkBoxoAvailable(postalCode)) {
+  if (await checkBoxoAvailable(pluginData, postalCode)) {
     showBoxoContainer()
   }
 }
 
+/**
+ * @returns {PluginData}
+ */
+const getPluginData = () => {
+  const dataElement = document.getElementById('boxo-data')
+  if (!(dataElement instanceof HTMLDivElement)) {
+    throw new Error('[BOXO Return] Could not get plugin data.')
+  }
+
+  const boxoVersion = dataElement.getAttribute('data-boxo-version')
+  if (!boxoVersion) {
+    throw new Error('[BOXO Return] Could not get Boxo version.')
+  }
+
+  const boxoAvailableUrl = dataElement.getAttribute('data-boxo-available-url')
+  if (!boxoAvailableUrl) {
+    throw new Error('[BOXO Return] Could not get Boxo available URL.')
+  }
+
+  const cartProducts = dataElement.getAttribute('data-cart-products')
+  if (!cartProducts) {
+    throw new Error('[BOXO Return] Could not get cart products.')
+  }
+
+  const cartItemCount = dataElement.getAttribute('data-cart-item-count')
+  if (!cartItemCount) {
+    throw new Error('[BOXO Return] Could not get cart item count.')
+  }
+
+  const shopCountry = dataElement.getAttribute('data-shop-country')
+  if (!shopCountry) {
+    throw new Error('[BOXO Return] Could not get cart shop country.')
+  }
+
+  return {boxoVersion, boxoAvailableUrl, cartProducts, cartItemCount, shopCountry}
+}
+
 const init = async () => {
-  console.info('[BOXO Return] ' + boxoVersion)
+  const pluginData = getPluginData()
+
+  console.info('[BOXO Return] ' + pluginData.boxoVersion)
+
   // Must use jQuery for event handlers because propagation of certain events appears to be blocked.
   jQuery(function ($) {
     $(document.body).on(
       'change',
       '#billing_country, #billing_postcode, #shipping_country, #shipping_postcode, #ship-to-different-address-checkbox',
       async () => {
-        await handleChange()
+        await handleChange(pluginData)
         document.body.dispatchEvent(new Event('update_checkout'))
       }
     )
@@ -208,7 +233,7 @@ const init = async () => {
     $(document.body).on('updated_checkout', applyState)
   })
 
-  await handleChange()
+  await handleChange(pluginData)
   document.body.dispatchEvent(new Event('update_checkout'))
 
   console.info('[BOXO Return] Ready')
