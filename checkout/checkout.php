@@ -15,6 +15,9 @@ if (!class_exists('Boxo_Checkout')) {
             // Add css and javascript
             add_action('wp_enqueue_scripts', 'Boxo_Checkout::enqueue_scripts');
 
+            // Add plugin data: add to head to prevent possible interference from checkout page customizations.
+            add_action('wp_head', 'Boxo_Checkout::add_plugin_data');
+
             // Add packaging field
             add_action('woocommerce_review_order_before_shipping', 'Boxo_Checkout::add_packaging_field');
 
@@ -36,17 +39,30 @@ if (!class_exists('Boxo_Checkout')) {
             wp_enqueue_script_module('boxo_checkout', plugins_url('checkout.js', __FILE__));
         }
 
-        public static function add_packaging_field() {
-            // TODO: hier zat een error in?
-            if (!Boxo_Checkout::should_load()) {
-                return;
-            }
-
+        public static function add_plugin_data() {
             $boxo_version_safe = BOXO_RETURN_PLUGIN_VERSION;
             $boxo_available_url_safe = esc_url(rest_url('boxo/available'));
             $cart_products_safe = esc_attr(implode(',', array_map(fn($item) => $item['product_id'], WC()->cart->cart_contents)));
             $cart_item_count_safe = esc_attr(WC()->cart->get_cart_contents_count());
             $shop_country_safe = esc_attr(WC()->countries->get_base_country());
+            echo <<<HTML
+            <script>
+                window.BoxoReturn = {
+                    boxoVersion: "$boxo_version_safe",
+                    boxoAvailableUrl: "$boxo_available_url_safe",
+                    cartProducts: "$cart_products_safe",
+                    cartItemCount: "$cart_item_count_safe",
+                    shopCountry: "$shop_country_safe",
+                }
+            </script>
+            HTML;
+        }
+
+        public static function add_packaging_field() {
+            if (!Boxo_Checkout::should_load()) {
+                return;
+            }
+
             $reusable_checked_attr_safe = esc_attr(Boxo_Options::default_packaging() === Boxo_Constants::PACKAGING_REUSABLE ? 'checked' : '');
             $disposable_checked_attr_safe = esc_attr(Boxo_Options::default_packaging() === Boxo_Constants::PACKAGING_DISPOSABLE ? 'checked' : '');
 
@@ -97,15 +113,6 @@ if (!class_exists('Boxo_Checkout')) {
             // The HTML for the input elements is based on the HTML for standard shipping inputs in WooCommerce.
             // A hidden input shows whether Boxo is available so that validation can run accordingly.
             echo <<<HTML
-            <div 
-                id="boxo-data" 
-                data-boxo-version="$boxo_version_safe" 
-                data-boxo-available-url="$boxo_available_url_safe" 
-                data-cart-products="$cart_products_safe" 
-                data-cart-item-count="$cart_item_count_safe"
-                data-shop-country="$shop_country_safe" 
-                style="display: none;"
-            ></div>
             <tr id="boxo_container" class="woocommerce-shipping-totals shipping">
                 <th>$title_safe_html</th>
                 <td data-title="$title_safe_attr">
