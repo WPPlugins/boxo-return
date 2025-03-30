@@ -13,6 +13,11 @@
   display: none !important;
 }
 
+/* Prevent table header from being hidden by another plugin */
+.boxo_container-header {
+  display: table-cell;
+}
+
 .boxo_option_icon {
   display: inline-block;
   width: 22px !important;

@@ -114,7 +114,7 @@ if (!class_exists('Boxo_Checkout')) {
             // A hidden input shows whether Boxo is available so that validation can run accordingly.
             echo <<<HTML
             <tr id="boxo_container" class="woocommerce-shipping-totals shipping">
-                <th>$title_safe_html</th>
+                <th class="boxo_container-header">$title_safe_html</th>
                 <td data-title="$title_safe_attr">
                     <div id="boxo_inputs_container"></div>
                     <template id="boxo_inputs_template">
