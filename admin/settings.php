@@ -20,7 +20,7 @@ add_filter('pre_update_option_boxo_options', function ($val) {
 if (!class_exists('Boxo_Settings')) {
     class Boxo_Settings {
         public static function init() {
-            if (!current_user_can('manage_options')) {
+            if (!current_user_can('manage_woocommerce')) {
                 return;
             }
 
