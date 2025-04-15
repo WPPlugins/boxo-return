@@ -1,18 +1,22 @@
 document.addEventListener('alpine:init', () => {
   /**
-   * @param {{id: string; title: string, image: string | null}[]} initialProducts
    * @param {string} ajaxUrl
    * @param {string} nonce
    */
-  const productPicker = (initialProducts, ajaxUrl, nonce) => ({
+  const productPicker = (ajaxUrl, nonce) => ({
     init() {
+      this.selectedProducts = JSON.parse(
+        // @ts-ignore: no Alpine type for 'this'.
+        this.$root.querySelector('.bxpp_initial-products-json').innerText
+      )
       this.searchProducts()
-      // @ts-ignore: no Alpine types.
+      // @ts-ignore: no Alpine type for 'this'.
       this.$watch('keyword', (val) => this.searchProducts(val))
     },
 
     // State:
-    selectedProducts: initialProducts,
+    /** @type {{id: string; title: string, image: string | null}[]} */
+    selectedProducts: [],
     keyword: '',
     loading: false,
     searchResults: [],

@@ -38,7 +38,7 @@ if (!class_exists('Boxo_ProductPicker')) {
             }
 
             $name_safe = esc_attr($name);
-            $initial_products_json_safe = wc_esc_json(json_encode($initial_products));
+            $initial_products_json = json_encode($initial_products);
             $ajax_url_safe = esc_js(admin_url('admin-ajax.php'));
             $nonce_safe = esc_js(wp_create_nonce('boxo'));
             $search_label_safe = esc_html__('Add a product:', 'boxo-return');
@@ -50,8 +50,11 @@ if (!class_exists('Boxo_ProductPicker')) {
             return <<<HTML
             <div 
                 class="bxpp" 
-                x-data="productPicker(JSON.parse('$initial_products_json_safe'), '$ajax_url_safe', '$nonce_safe')"
+                x-data="productPicker('$ajax_url_safe', '$nonce_safe')"
             >
+                <script class="bxpp_initial-products-json" type="application/json">
+                    $initial_products_json
+                </script>
                 <input name="$name_safe" value="$value" hidden x-bind:value="value()">
                 <div class="bxpp_search">
                     <label class="bxpp_search-input-container">
