@@ -60,6 +60,11 @@
   background-color: #dcdcde;
 }
 
+.bxpp_selected-products-viewport {
+  max-height: 300px;
+  overflow: scroll;
+}
+
 .bxpp_selected-product-image-column {
   width: 40px;
 }

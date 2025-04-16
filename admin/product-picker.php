@@ -36,6 +36,10 @@ if (!class_exists('Boxo_ProductPicker')) {
                     'image' => $image ? $image[0] : null,
                 ]);
             }
+            usort(
+                $initial_products,
+                fn($a, $b) => strcasecmp($a['title'], $b['title'])
+            );
 
             $name_safe = esc_attr($name);
             $initial_products_json = json_encode($initial_products);
@@ -81,7 +85,7 @@ if (!class_exists('Boxo_ProductPicker')) {
                                 role="option"
                                 x-on:mousedown.capture="handleSearchResultClick(product.id, product.title, product.image)"
                             >
-                                <img class="bxpp_search-result-image" x-bind:src="product.image">
+                                <img class="bxpp_search-result-image" x-bind:src="product.image" loading="lazy">
                                 <span x-text="product.title"></span>
                             </li>
                         </template>
@@ -90,27 +94,29 @@ if (!class_exists('Boxo_ProductPicker')) {
                         </template>
                     </ul>
                 </div>
-                <table class="widefat fixed striped" x-show="hasSelectedProducts()">
-                    <tbody>
-                        <template x-for="product in selectedProducts">
-                            <tr>
-                                <td class="bxpp_selected-product-image-column">
-                                    <img class="bxpp_selected-product-image" x-bind:src="product.image">
-                                </td>
-                                <td x-text="product.title"></td>
-                                <td>
-                                    <button 
-                                        class="button-secondary" 
-                                        type="button" 
-                                        x-on:click="handleRemoveProductClick(product.id)"
-                                    >
-                                    $remove_safe
-                                    </button>
-                                </td>
-                            </tr>
-                        </template>
-                    </tbody>
-                </table>
+                <div class="bxpp_selected-products-viewport">
+                    <table class="widefat fixed striped" x-show="hasSelectedProducts()">
+                        <tbody>
+                            <template x-for="product in selectedProducts">
+                                <tr>
+                                    <td class="bxpp_selected-product-image-column">
+                                        <img class="bxpp_selected-product-image" x-bind:src="product.image" loading="lazy">
+                                    </td>
+                                    <td x-text="product.title"></td>
+                                    <td>
+                                        <button 
+                                            class="button-secondary" 
+                                            type="button" 
+                                            x-on:click="handleRemoveProductClick(product.id)"
+                                        >
+                                        $remove_safe
+                                        </button>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
             </div>
             HTML;
         }

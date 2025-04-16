@@ -3,7 +3,7 @@ Contributors: boxodev
 Tags: shipping, packaging
 Requires at least: 4.7
 Tested up to: 6.5.3 
-Stable tag: 0.0.45
+Stable tag: 0.0.46
 Requires PHP: 7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -27,9 +27,12 @@ Op onze website vind je een overzicht met de meest gestelde vragen: [www.boxo.nu
 == Changelog ==
 
 = 0.0.46 =
-Fix product picker bug.
+Improve product picker.
 
 = 0.0.45 =
+Fix product picker bug.
+
+= 0.0.44 =
 Allow Shop Manager role to access settings page.
 
 = 0.0.36 =
