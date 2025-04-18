@@ -1,6 +1,6 @@
 <?php
 if (!defined('ABSPATH')) {
-    // Exit if accessed directly
+    // Exit if accessed directly.
     exit;
 }
 
@@ -156,8 +156,8 @@ if (!class_exists('Boxo_Api')) {
     }
 }
 
-// BOXO Return base url can be overwritten when using wp-env
+// BOXO Return base url can be overwritten when using wp-env.
 $boxo_api = new Boxo_Api(defined('BOXO_RETURN_BASE_URL') ? BOXO_RETURN_BASE_URL : 'https://api.boxo.nu');
 
-// Add API endpoint
+// Add API endpoint.
 add_action('rest_api_init', [$boxo_api, 'add_boxo_available_endpoint']);

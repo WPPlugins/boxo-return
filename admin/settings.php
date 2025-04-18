@@ -1,16 +1,16 @@
 <?php
 if (!defined('ABSPATH')) {
-    // Exit if accessed directly
+    // Exit if accessed directly.
     exit;
 }
 
-// Add settings page
+// Add settings page.
 add_action('admin_init', 'Boxo_Settings::init');
 
-// Add javascript
+// Add javascript.
 add_action('admin_enqueue_scripts', 'Boxo_Settings::enqueue_scripts');
 
-// When saving, make sure checkbox input is saved as boolean
+// When saving, make sure checkbox input is saved as boolean.
 add_filter('pre_update_option_boxo_options', function ($val) {
     $val['disposable_fee_enabled'] = isset($val['disposable_fee_enabled']) ? true : false;
     $val['cart_limit_enabled'] = isset($val['cart_limit_enabled']) ? true : false;
@@ -122,7 +122,7 @@ if (!class_exists('Boxo_Settings')) {
         }
 
         public static function add_section_header() {
-            // Empty but required
+            // Empty but required.
         }
 
         public static function enqueue_scripts($hook_suffix) {

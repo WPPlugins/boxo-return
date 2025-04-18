@@ -1,13 +1,13 @@
 <?php
 if (!defined('ABSPATH')) {
-    // Exit if accessed directly
+    // Exit if accessed directly.
     exit;
 }
 
-// Add boxo menu item
+// Add boxo menu item.
 add_action('admin_menu', 'Boxo_Admin::add_menu_item');
 
-// Add settings link to plugin page
+// Add settings link to plugin page.
 add_filter('plugin_action_links_boxo-return/boxo-return.php', 'Boxo_Admin::add_settings_link');
 
 if (!class_exists('Boxo_Admin')) {

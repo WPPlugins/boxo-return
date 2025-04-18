@@ -1,33 +1,33 @@
 <?php
 if (!defined('ABSPATH')) {
-    // Exit if accessed directly
+    // Exit if accessed directly.
     exit;
 }
 
-// Add Boxo features to checkout page after WooCommerce has loaded
-add_action('plugins_loaded', 'Boxo_Checkout::init', 10);
+// Add Boxo features to checkout page after WooCommerce has loaded.
+add_action('woocommerce_init', 'Boxo_Checkout::init', 10);
 
 if (!class_exists('Boxo_Checkout')) {
     class Boxo_Checkout {
         private const DEFAULT_INFO_URL = 'https://www.boxo.nu';
 
         public static function init() {
-            // Add css and javascript
+            // Add css and javascript.
             add_action('wp_enqueue_scripts', 'Boxo_Checkout::enqueue_scripts');
 
             // Add plugin data: add to head to prevent possible interference from checkout page customizations.
             add_action('wp_head', 'Boxo_Checkout::add_plugin_data');
 
-            // Add packaging field
+            // Add packaging field.
             add_action('woocommerce_review_order_before_shipping', 'Boxo_Checkout::add_packaging_field');
 
-            // Add deposit or disposable fee to total price 
+            // Add deposit or disposable fee to total price. 
             add_action('woocommerce_cart_calculate_fees', 'Boxo_Checkout::calculate_fees');
 
-            // Validate packaging field on submit 
+            // Validate packaging field on submit.
             add_action('woocommerce_checkout_process', 'Boxo_Checkout::validate_packaging_field');
 
-            // Add packaging field to order meta
+            // Add packaging field to order meta.
             add_action('woocommerce_checkout_update_order_meta', 'Boxo_Checkout::update_order_meta');
         }
 
@@ -158,23 +158,38 @@ if (!class_exists('Boxo_Checkout')) {
         }
 
         public static function calculate_fees() {
-            if (!Boxo_Checkout::should_load() || !$_POST) {
+            if (!Boxo_Checkout::should_load()) {
                 return;
             }
+
+            if (!$_POST) {
+                // TEMP log:
+                Boxo_Browser_Logger::log("No post");
+                return;
+            }
+
+            // TEMP log:
+            Boxo_Browser_Logger::log("Calculating fees");
 
             if (isset($_POST['post_data'])) {
                 parse_str($_POST['post_data'], $post_data);
             } else {
-                // Fallback for final checkout (non-ajax)
+                // Fallback for final checkout (non-AJAX).
                 $post_data = $_POST;
             }
 
             // If Boxo is not available for postal code, do not add any fees.
             if (!isset($post_data['boxo_packaging'])) {
+                // TEMP log:
+                Boxo_Browser_Logger::log("Packaging not set");
+
                 return;
             }
 
             if ($post_data['boxo_packaging'] === Boxo_Constants::PACKAGING_REUSABLE) {
+                // TEMP log:
+                Boxo_Browser_Logger::log("Adding deposit");
+
                 WC()->cart->add_fee(
                     __('Deposit', 'boxo-return'),
                     Boxo_Options::deposit_cents() / 100,
@@ -183,6 +198,9 @@ if (!class_exists('Boxo_Checkout')) {
                 return;
             }
             if (Boxo_Options::disposable_fee_enabled()) {
+                // TEMP log:
+                Boxo_Browser_Logger::log("Adding disposable fee");
+
                 $feeInclTax = Boxo_Options::disposable_fee_cents() / 100;
                 $rates = WC_Tax::get_rates('');
                 $tax = array_sum(WC_Tax::calc_inclusive_tax($feeInclTax, $rates));
@@ -203,7 +221,7 @@ if (!class_exists('Boxo_Checkout')) {
             if (isset($_POST['post_data'])) {
                 parse_str($_POST['post_data'], $post_data);
             } else {
-                // Fallback for final checkout (non-ajax)
+                // Fallback for final checkout (non-AJAX).
                 $post_data = $_POST;
             }
 

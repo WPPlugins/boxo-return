@@ -45,11 +45,11 @@ const showBoxoContainer = () => {
     return
   }
 
-  // Show the container
+  // Show the container.
   state.containerVisible = true
   container.setAttribute('data-visible', '')
 
-  // Add the inputs
+  // Add the inputs.
   const inputsContainer = document.getElementById('boxo_inputs_container')
   if (!(inputsContainer instanceof HTMLDivElement)) {
     throw new Error('[BOXO Return] Could not get inputs container')
@@ -70,7 +70,7 @@ const hideBoxoContainer = () => {
     throw Error('[BOXO Return] Could not get container')
   }
 
-  // Hide the container
+  // Hide the container.
   state.containerVisible = false
   container.removeAttribute('data-visible')
 
@@ -79,7 +79,7 @@ const hideBoxoContainer = () => {
     throw new Error('[BOXO Return] Could not get inputs container')
   }
 
-  // Remove the inputs
+  // Remove the inputs.
   inputsContainer.innerHTML = ''
 }
 
