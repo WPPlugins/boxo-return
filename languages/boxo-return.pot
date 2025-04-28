@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2.
 msgid ""
 msgstr ""
-"Project-Id-Version: BOXO Return 0.0.36\n"
+"Project-Id-Version: BOXO Return 0.0.47\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/boxo-return\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2025-03-14T18:48:34+00:00\n"
+"POT-Creation-Date: 2025-04-24T10:20:23+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: boxo-return\n"
@@ -50,18 +50,17 @@ msgstr ""
 #: admin/order.php:38
 #: admin/order.php:80
 #: admin/order.php:105
-#: checkout/checkout.php:93
-#: checkout/checkout.php:94
+#: checkout/checkout.php:111
+#: checkout/checkout.php:112
 msgid "Packaging"
 msgstr ""
 
 #: admin/order.php:60
-#: checkout/checkout.php:122
 msgid "Reusable"
 msgstr ""
 
 #: admin/order.php:63
-#: checkout/checkout.php:141
+#: checkout/checkout.php:150
 msgid "Disposable"
 msgstr ""
 
@@ -72,23 +71,23 @@ msgstr ""
 
 #: admin/order.php:138
 #: admin/settings.php:218
-#: checkout/checkout.php:181
+#: checkout/checkout.php:208
 msgid "Disposable packaging"
 msgstr ""
 
-#: admin/product-picker.php:44
+#: admin/product-picker.php:48
 msgid "Add a product:"
 msgstr ""
 
-#: admin/product-picker.php:45
+#: admin/product-picker.php:49
 msgid "Product name"
 msgstr ""
 
-#: admin/product-picker.php:47
+#: admin/product-picker.php:51
 msgid "No products found."
 msgstr ""
 
-#: admin/product-picker.php:48
+#: admin/product-picker.php:52
 msgid "Remove"
 msgstr ""
 
@@ -176,18 +175,18 @@ msgstr ""
 msgid "Max items:"
 msgstr ""
 
-#: checkout/checkout.php:120
-msgid "deposit"
+#: checkout/checkout.php:131
+msgid "Reusable (deposit)"
 msgstr ""
 
-#: checkout/checkout.php:125
-msgid "We'll send your order in reusable packaging. Return the packaging at a return point to get your deposit back right away. Click for more information."
+#: checkout/checkout.php:135
+msgid "Nice, there is a return point near you! Return the packaging at a return point to get your deposit (€%s) back right away. Click for more information."
 msgstr ""
 
-#: checkout/checkout.php:169
+#: checkout/checkout.php:193
 msgid "Deposit"
 msgstr ""
 
-#: checkout/checkout.php:206
+#: checkout/checkout.php:233
 msgid "Select a packaging option."
 msgstr ""

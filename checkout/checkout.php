@@ -127,17 +127,15 @@ if (!class_exists('Boxo_Checkout')) {
         }
 
         private static function reusable_label() {
-            $deposit_formatted_safe = esc_html('(€' . number_format(Boxo_Options::deposit_cents() / 100, 2, ',', '.') . ' ' . esc_html__('deposit', 'boxo-return') . ')');
             $heart_icon_safe = file_get_contents(WP_PLUGIN_DIR . '/boxo-return/icons/heart.svg');
-            $reusable_safe = esc_html__('Reusable', 'boxo-return');
+            $reusable_safe = esc_html__('Reusable (deposit)', 'boxo-return');
             $info_url_safe = esc_url(Boxo_Options::info_url() ?: self::DEFAULT_INFO_URL);
             $info_icon_safe = file_get_contents(WP_PLUGIN_DIR . '/boxo-return/icons/info.svg');
-            $info_safe = esc_html__('We\'ll send your order in reusable packaging. Return the packaging at a return point to get your deposit back right away. Click for more information.', 'boxo-return');
+            $info_safe = sprintf(esc_html__('Nice, there is a return point near you! Return the packaging at a return point to get your deposit (€%s) back right away. Click for more information.', 'boxo-return'), number_format(Boxo_Options::deposit_cents() / 100, 2, ',', '.'));
 
             return <<<HTML
-            $reusable_safe
             <span class="boxo_option_icon">$heart_icon_safe</span> 
-            $deposit_formatted_safe
+            $reusable_safe
             <a class="boxo_info_container" href="$info_url_safe" target="_blank">
                 <span class="boxo_info_icon">$info_icon_safe</span>
                 <div class="boxo_info_tooltip">$info_safe</div>
@@ -146,13 +144,13 @@ if (!class_exists('Boxo_Checkout')) {
         }
 
         private static function disposable_label() {
-            $disposable_fee_formatted_safe = Boxo_Options::disposable_fee_enabled() ? esc_html('(€' . number_format(Boxo_Options::disposable_fee_cents() / 100, 2, ',', '.') . ')') : '';
+            $disposable_fee_formatted_safe = Boxo_Options::disposable_fee_enabled() ? esc_html('+ €' . number_format(Boxo_Options::disposable_fee_cents() / 100, 2, ',', '.')) : '';
             $trash_icon_safe = file_get_contents(WP_PLUGIN_DIR . '/boxo-return/icons/trash.svg');
             $disposable_safe = esc_html__('Disposable', 'boxo-return');
 
             return <<<HTML
-            $disposable_safe
             <span class="boxo_option_icon">$trash_icon_safe</span>
+            $disposable_safe
             $disposable_fee_formatted_safe
             HTML;
         }
