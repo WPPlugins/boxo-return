@@ -1,5 +1,7 @@
 import {parsePostalCode} from '../utils/utils.js'
 
+const CHECK_AVAILABLE_TIMEOUT_MS = 5000
+
 /**
  * Data added to the page by the plugin.
  * @typedef {Object} PluginData
@@ -37,7 +39,7 @@ const state = {
 // - Inputs: because these are registered in the form, they need to be added to or removed from the DOM completely.
 const showBoxoContainer = () => {
   const container = document.getElementById('boxo_container')
-  if (!(container instanceof HTMLTableRowElement)) {
+  if (!(container instanceof HTMLElement)) {
     throw Error('[BOXO Return] Could not get container')
   }
 
@@ -50,12 +52,12 @@ const showBoxoContainer = () => {
   container.setAttribute('data-visible', '')
 
   // Add the inputs.
-  const inputsContainer = document.getElementById('boxo_inputs_container')
-  if (!(inputsContainer instanceof HTMLDivElement)) {
+  const inputsContainer = document.getElementById('boxo_inputs-container')
+  if (!(inputsContainer instanceof HTMLElement)) {
     throw new Error('[BOXO Return] Could not get inputs container')
   }
 
-  const inputsTemplate = document.getElementById('boxo_inputs_template')
+  const inputsTemplate = document.getElementById('boxo_inputs-template')
   if (!(inputsTemplate instanceof HTMLTemplateElement)) {
     throw new Error('[BOXO Return] Could not get inputs template')
   }
@@ -66,7 +68,7 @@ const showBoxoContainer = () => {
 
 const hideBoxoContainer = () => {
   const container = document.getElementById('boxo_container')
-  if (!(container instanceof HTMLTableRowElement)) {
+  if (!(container instanceof HTMLElement)) {
     throw Error('[BOXO Return] Could not get container')
   }
 
@@ -74,8 +76,8 @@ const hideBoxoContainer = () => {
   state.containerVisible = false
   container.removeAttribute('data-visible')
 
-  const inputsContainer = document.getElementById('boxo_inputs_container')
-  if (!(inputsContainer instanceof HTMLDivElement)) {
+  const inputsContainer = document.getElementById('boxo_inputs-container')
+  if (!(inputsContainer instanceof HTMLElement)) {
     throw new Error('[BOXO Return] Could not get inputs container')
   }
 
@@ -111,7 +113,9 @@ const checkBoxoAvailable = async (postalCode) => {
     url.searchParams.set('products', pluginData.cartProducts)
     url.searchParams.set('item_count', pluginData.cartItemCount)
 
-    const res = await fetch(url.toString())
+    const ac = new AbortController()
+    setTimeout(() => ac.abort('Timeout'), CHECK_AVAILABLE_TIMEOUT_MS)
+    const res = await fetch(url.toString(), {signal: ac.signal})
     if (!res.ok) {
       const body = await res.json()
       console.error(`[BOXO Return] ${res.status} ${body.error}`)

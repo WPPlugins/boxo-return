@@ -19,7 +19,14 @@ if (!class_exists('Boxo_Checkout')) {
             add_action('wp_head', 'Boxo_Checkout::add_plugin_data');
 
             // Add packaging field.
-            add_action('woocommerce_review_order_before_shipping', 'Boxo_Checkout::add_packaging_field');
+            switch (Boxo_Options::picker_position()) {
+                case Boxo_Options::PICKER_POSITION_BEFORE_SHIPPING:
+                    add_action('woocommerce_review_order_before_shipping', 'Boxo_Checkout::add_packaging_field_before_shipping');
+                    break;
+                case Boxo_Options::PICKER_POSITION_AFTER_ORDER_NOTES:
+                    add_action('woocommerce_after_order_notes', 'Boxo_Checkout::add_packaging_field_after_order_notes');
+                    break;
+            }
 
             // Add deposit or disposable fee to total price. 
             add_action('woocommerce_cart_calculate_fees', 'Boxo_Checkout::calculate_fees');
@@ -58,75 +65,146 @@ if (!class_exists('Boxo_Checkout')) {
             HTML;
         }
 
-        public static function add_packaging_field() {
+        public static function add_packaging_field_before_shipping() {
             if (!Boxo_Checkout::should_load()) {
                 return;
             }
 
-            $reusable_checked_attr_safe = esc_attr(Boxo_Options::default_packaging() === Boxo_Constants::PACKAGING_REUSABLE ? 'checked' : '');
-            $disposable_checked_attr_safe = esc_attr(Boxo_Options::default_packaging() === Boxo_Constants::PACKAGING_DISPOSABLE ? 'checked' : '');
+            $field_strings_safe = self::packaging_field_strings_safe();
+            $reusable_label_safe = self::reusable_label_safe();
+            $disposable_label_safe = self::disposable_label_safe();
 
-            $reusable_label = self::reusable_label();
-            $disposable_label = self::disposable_label();
-            $reusable_safe = esc_attr(Boxo_Constants::PACKAGING_REUSABLE);
-            $disposable_safe = esc_attr(Boxo_Constants::PACKAGING_DISPOSABLE);
+            $force_reusable_inputs = <<<HTML
+            $reusable_label_safe
+            <input name="boxo_packaging" value="$field_strings_safe[reusable_attr]" hidden />
+            HTML;
 
-            $options = Boxo_Options::selection_mode() === Boxo_Options::SELECTION_MODE_FORCE_REUSABLE ?
-                <<<HTML
-                $reusable_label 
-                <input name="boxo_packaging" value="$reusable_safe" hidden />
-                HTML
-                :
-                <<<HTML
-                <ul id="shipping_method" class="woocommerce-shipping-methods">
-                    <li>
-                        <input 
-                            id="boxo_packaging_reusable" 
-                            name="boxo_packaging" 
-                            class="shipping_method" 
-                            type="radio" 
-                            value="$reusable_safe" 
-                            $reusable_checked_attr_safe 
-                        />
-                        <label for="boxo_packaging_reusable">
-                            $reusable_label
-                        </label>
-                    </li>
-                    <li>
-                        <input 
-                            id="boxo_packaging_disposable" 
-                            name="boxo_packaging" 
-                            class="shipping_method" 
-                            type="radio" 
-                            value="$disposable_safe" 
-                            $disposable_checked_attr_safe 
-                        />
-                        <label for="boxo_packaging_disposable">
-                        $disposable_label
-                        </label>
-                    </li>
-                </ul>
-                HTML;
+            $regular_inputs = <<<HTML
+            <ul id="shipping_method" class="woocommerce-shipping-methods">
+                <li>
+                    <input 
+                        id="boxo_packaging-reusable" 
+                        name="boxo_packaging" 
+                        class="shipping_method" 
+                        type="radio" 
+                        value="$field_strings_safe[reusable_attr]" 
+                        $field_strings_safe[reusable_checked_attr]
+                    />
+                    <label for="boxo_packaging-reusable">
+                        $reusable_label_safe
+                    </label>
+                </li>
+                <li>
+                    <input 
+                        id="boxo_packaging-disposable" 
+                        name="boxo_packaging" 
+                        class="shipping_method" 
+                        type="radio" 
+                        value="$field_strings_safe[disposable_attr]" 
+                        $field_strings_safe[disposable_checked_attr]
+                    />
+                    <label for="boxo_packaging-disposable">
+                        $disposable_label_safe
+                    </label>
+                </li>
+            </ul>
+            HTML;
 
-            $title_safe_html = esc_html__('Packaging', 'boxo-return');
-            $title_safe_attr = esc_attr__('Packaging', 'boxo-return');
-            // The HTML for the input elements is based on the HTML for standard shipping inputs in WooCommerce.
+            $inputs = Boxo_Options::selection_mode() === Boxo_Options::SELECTION_MODE_FORCE_REUSABLE ?
+                $force_reusable_inputs
+                : $regular_inputs;
+
+            // Based on the HTML for standard shipping inputs in WooCommerce.
             // A hidden input shows whether Boxo is available so that validation can run accordingly.
             echo <<<HTML
             <tr id="boxo_container" class="woocommerce-shipping-totals shipping">
-                <th class="boxo_container-header">$title_safe_html</th>
-                <td data-title="$title_safe_attr">
-                    <div id="boxo_inputs_container"></div>
-                    <template id="boxo_inputs_template">
+                <th class="boxo_bs-header">$field_strings_safe[title_html]</th>
+                <td data-title="$field_strings_safe[title_attr]">
+                    <div id="boxo_inputs-container"></div>
+                    <template id="boxo_inputs-template">
                         <input type="hidden" name="boxo_available" value="true">
-                        $options
+                        $inputs
                     </template>
                 </td>
             </tr>
             HTML;
         }
 
-        private static function reusable_label() {
+        public static function add_packaging_field_after_order_notes() {
+            if (!Boxo_Checkout::should_load()) {
+                return;
+            }
+
+            $field_strings_safe = self::packaging_field_strings_safe();
+            $reusable_label_safe = self::reusable_label_safe();
+            $disposable_label_safe = self::disposable_label_safe();
+
+            $force_reusable_inputs = <<<HTML
+            $reusable_label_safe
+            <input name="boxo_packaging" value="$field_strings_safe[reusable_attr]" hidden />
+            HTML;
+
+            $regular_inputs = <<<HTML
+            <span class="woocommerce-input-wrapper">
+                <input 
+                    id="boxo_packaging-reusable"
+                    name="boxo_packaging" 
+                    class="input-radio boxo_aon-input" 
+                    type="radio" 
+                    value="$field_strings_safe[reusable_attr]" 
+                    $field_strings_safe[reusable_checked_attr] 
+                >
+                <label for="boxo_packaging-reusable" class="radio boxo_aon-label">
+                    $reusable_label_safe
+                </label>
+                <input 
+                    id="boxo_packaging-disposable" 
+                    name="boxo_packaging" 
+                    class="input-radio boxo_aon-input" 
+                    type="radio" 
+                    value="$field_strings_safe[disposable_attr]" 
+                    $field_strings_safe[disposable_checked_attr] 
+                >
+                <label for="boxo_packaging-disposable" class="radio boxo_aon-label">
+                    $disposable_label_safe
+                </label>
+            </span>
+            HTML;
+
+            $inputs = Boxo_Options::selection_mode() === Boxo_Options::SELECTION_MODE_FORCE_REUSABLE ?
+                $force_reusable_inputs
+                : $regular_inputs;
+
+            // Based on the output of woocommerce_form_field().
+            // A hidden input shows whether Boxo is available so that validation can run accordingly.
+            echo <<<HTML
+            <div id="boxo_container" class="woocommerce-additional-fields__field-wrapper">
+                <p class="form-row form-row-wide validate-required" id="boxo_packaging_field" data-priority="">
+                    <label for="boxo_packaging_val1" class="">$field_strings_safe[title_html]
+                        <abbr class="required" title="required">*</abbr>
+                    </label>
+                    <span id="boxo_inputs-container"></span>
+                    <template id="boxo_inputs-template">
+                        <input type="hidden" name="boxo_available" value="true">
+                        $inputs
+                    </template>
+                </p>
+            </div>
+            HTML;
+        }
+
+        private static function packaging_field_strings_safe() {
+            return [
+                'reusable_checked_attr' => esc_attr(Boxo_Options::default_packaging() === Boxo_Constants::PACKAGING_REUSABLE ? 'checked' : ''),
+                'disposable_checked_attr' => esc_attr(Boxo_Options::default_packaging() === Boxo_Constants::PACKAGING_DISPOSABLE ? 'checked' : ''),
+                'reusable_attr' => esc_attr(Boxo_Constants::PACKAGING_REUSABLE),
+                'disposable_attr' => esc_attr(Boxo_Constants::PACKAGING_DISPOSABLE),
+                'title_html' => esc_html__('Packaging', 'boxo-return'),
+                'title_attr' => esc_attr__('Packaging', 'boxo-return'),
+            ];
+        }
+
+        private static function reusable_label_safe() {
             $heart_icon_safe = file_get_contents(WP_PLUGIN_DIR . '/boxo-return/icons/heart.svg');
             $reusable_safe = esc_html__('Reusable (deposit)', 'boxo-return');
             $info_url_safe = esc_url(Boxo_Options::info_url() ?: self::DEFAULT_INFO_URL);
@@ -134,22 +212,22 @@ if (!class_exists('Boxo_Checkout')) {
             $info_safe = sprintf(esc_html__('Nice, there is a return point near you! Return the packaging at a return point to get your deposit (€%s) back right away. Click for more information.', 'boxo-return'), number_format(Boxo_Options::deposit_cents() / 100, 2, ',', '.'));
 
             return <<<HTML
-            <span class="boxo_option_icon">$heart_icon_safe</span> 
+            <span class="boxo_option-icon">$heart_icon_safe</span> 
             $reusable_safe
-            <a class="boxo_info_container" href="$info_url_safe" target="_blank">
-                <span class="boxo_info_icon">$info_icon_safe</span>
-                <div class="boxo_info_tooltip">$info_safe</div>
+            <a class="boxo_info-container" href="$info_url_safe" target="_blank">
+                <span class="boxo_info-icon">$info_icon_safe</span>
+                <span class="boxo_info-tooltip">$info_safe</span>
             </a>
             HTML;
         }
 
-        private static function disposable_label() {
+        private static function disposable_label_safe() {
             $disposable_fee_formatted_safe = Boxo_Options::disposable_fee_enabled() ? esc_html('+ €' . number_format(Boxo_Options::disposable_fee_cents() / 100, 2, ',', '.')) : '';
             $trash_icon_safe = file_get_contents(WP_PLUGIN_DIR . '/boxo-return/icons/trash.svg');
             $disposable_safe = esc_html__('Disposable', 'boxo-return');
 
             return <<<HTML
-            <span class="boxo_option_icon">$trash_icon_safe</span>
+            <span class="boxo_option-icon">$trash_icon_safe</span>
             $disposable_safe
             $disposable_fee_formatted_safe
             HTML;

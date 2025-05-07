@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2.
 msgid ""
 msgstr ""
-"Project-Id-Version: BOXO Return 0.0.47\n"
+"Project-Id-Version: BOXO Return 0.0.48\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/boxo-return\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2025-04-24T10:20:23+00:00\n"
+"POT-Creation-Date: 2025-05-02T15:05:01+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: boxo-return\n"
@@ -50,8 +50,8 @@ msgstr ""
 #: admin/order.php:38
 #: admin/order.php:80
 #: admin/order.php:105
-#: checkout/checkout.php:111
-#: checkout/checkout.php:112
+#: checkout/checkout.php:202
+#: checkout/checkout.php:203
 msgid "Packaging"
 msgstr ""
 
@@ -60,18 +60,18 @@ msgid "Reusable"
 msgstr ""
 
 #: admin/order.php:63
-#: checkout/checkout.php:150
+#: checkout/checkout.php:227
 msgid "Disposable"
 msgstr ""
 
 #: admin/order.php:128
-#: admin/settings.php:217
+#: admin/settings.php:230
 msgid "Reusable packaging"
 msgstr ""
 
 #: admin/order.php:138
-#: admin/settings.php:218
-#: checkout/checkout.php:208
+#: admin/settings.php:231
+#: checkout/checkout.php:285
 msgid "Disposable packaging"
 msgstr ""
 
@@ -119,74 +119,86 @@ msgstr ""
 msgid "Cart limit"
 msgstr ""
 
-#: admin/settings.php:139
+#: admin/settings.php:122
+msgid "Picker position"
+msgstr ""
+
+#: admin/settings.php:152
 msgid "Enter the API key provided by BOXO Return."
 msgstr ""
 
-#: admin/settings.php:165
+#: admin/settings.php:178
 msgid "Enable disposable packaging fee"
 msgstr ""
 
-#: admin/settings.php:166
+#: admin/settings.php:179
 msgid "If enabled, a fee is charged when the customer does not select reusable packaging."
 msgstr ""
 
-#: admin/settings.php:168
+#: admin/settings.php:181
 msgid "Fee in cents:"
 msgstr ""
 
-#: admin/settings.php:214
+#: admin/settings.php:227
 msgid "Default selection:"
 msgstr ""
 
-#: admin/settings.php:215
+#: admin/settings.php:228
 msgid "Customer chooses packaging"
 msgstr ""
 
-#: admin/settings.php:216
+#: admin/settings.php:229
 msgid "Always use reusable packaging when possible"
 msgstr ""
 
-#: admin/settings.php:245
+#: admin/settings.php:258
 msgid "Will open in a new tab when the customer clicks the information button. Defaults to BOXO Return homepage."
 msgstr ""
 
-#: admin/settings.php:270
+#: admin/settings.php:283
 msgid "All products"
 msgstr ""
 
-#: admin/settings.php:271
+#: admin/settings.php:284
 msgid "All products except:"
 msgstr ""
 
-#: admin/settings.php:272
+#: admin/settings.php:285
 msgid "Only these products:"
 msgstr ""
 
-#: admin/settings.php:312
+#: admin/settings.php:325
 msgid "Enable cart limit"
 msgstr ""
 
-#: admin/settings.php:313
+#: admin/settings.php:326
 msgid "If enabled, reusable packaging will not be available when the cart exceeds the set amount of items."
 msgstr ""
 
-#: admin/settings.php:315
+#: admin/settings.php:328
 msgid "Max items:"
 msgstr ""
 
-#: checkout/checkout.php:131
+#: admin/settings.php:369
+msgid "Before shipping options (default)"
+msgstr ""
+
+#: admin/settings.php:370
+msgid "After order notes"
+msgstr ""
+
+#: checkout/checkout.php:209
 msgid "Reusable (deposit)"
 msgstr ""
 
-#: checkout/checkout.php:135
+#: checkout/checkout.php:212
 msgid "Nice, there is a return point near you! Return the packaging at a return point to get your deposit (€%s) back right away. Click for more information."
 msgstr ""
 
-#: checkout/checkout.php:193
+#: checkout/checkout.php:270
 msgid "Deposit"
 msgstr ""
 
-#: checkout/checkout.php:233
+#: checkout/checkout.php:310
 msgid "Select a packaging option."
 msgstr ""

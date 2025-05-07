@@ -117,6 +117,19 @@ if (!class_exists('Boxo_Settings')) {
                 ]
             );
 
+            add_settings_field(
+                'picker_position',
+                __('Picker position', 'boxo-return'),
+                'Boxo_Settings::add_picker_position_field',
+                'boxo',
+                'section',
+                [
+                    'label_for' => 'boxo_picker-position-select',
+                    'class' => 'boxo_row',
+                ]
+            );
+
+
             wp_enqueue_style('boxo_product_picker', plugins_url('product-picker.css', __FILE__));
             wp_enqueue_style('boxo_settings', plugins_url('settings.css', __FILE__));
         }
@@ -341,6 +354,30 @@ if (!class_exists('Boxo_Settings')) {
                     >
                 </label>
             </div>
+            HTML;
+        }
+
+        public static function add_picker_position_field() {
+            $picker_position = Boxo_Options::picker_position();
+
+            $before_shipping_safe = Boxo_Options::PICKER_POSITION_BEFORE_SHIPPING;
+            $after_order_notes_safe = Boxo_Options::PICKER_POSITION_AFTER_ORDER_NOTES;
+
+            $before_shipping_selected_attb_safe = $picker_position == Boxo_Options::PICKER_POSITION_BEFORE_SHIPPING ? 'selected' : '';
+            $after_order_notes_selected_attb_safe = $picker_position == Boxo_Options::PICKER_POSITION_AFTER_ORDER_NOTES ? 'selected' : '';
+
+            $before_shipping_label_safe = esc_html__('Before shipping options (default)', 'boxo-return');
+            $after_order_notes_label_safe = esc_html__('After order notes', 'boxo-return');
+
+            echo <<<HTML
+            <select 
+                id="boxo_picker-position-select" 
+                name="boxo_options[picker_position]" 
+                class="regular-text"
+            >
+                <option value="$before_shipping_safe" $before_shipping_selected_attb_safe>$before_shipping_label_safe</option>
+                <option value="$after_order_notes_safe" $after_order_notes_selected_attb_safe>$after_order_notes_label_safe</option>
+            </select>
             HTML;
         }
     }

@@ -1,67 +1,60 @@
+/* All positions */
+
 #boxo_container:not([data-visible]) {
   display: none;
 }
 
-/* Reset */
-#boxo_container * {
-  border: none;
-  box-shadow: none;
-}
-
-/* Hide automatically inserted br tags */
 #boxo_container br {
+  /* Hide automatically inserted br tags. */
   display: none !important;
 }
 
-/* Prevent table header from being hidden by another plugin */
-.boxo_container-header {
-  display: table-cell;
-}
-
-.boxo_option_icon {
+.boxo_option-icon {
   display: inline-block;
   width: 22px !important;
   height: 22px !important;
   vertical-align: text-bottom;
 }
 
-.boxo_option_icon svg {
+.boxo_option-icon svg {
   display: block !important;
   width: 100% !important;
   height: 100% !important;
 }
 
-.boxo_info_container {
+.boxo_info-container {
   /* Reset */
   display: inline !important;
   position: relative;
 }
 
-.boxo_info_container,
-.boxo_info_container * {
+.boxo_info-container,
+.boxo_info-container * {
   /* Reset */
   color: inherit !important;
+  border: none !important;
+  box-shadow: none !important;
 }
 
-.boxo_info_container:hover .boxo_info_tooltip {
+.boxo_info-container:hover .boxo_info-tooltip {
   visibility: visible;
   opacity: 1;
 }
 
-.boxo_info_icon {
+.boxo_info-icon {
   display: inline-block;
   width: 12px !important;
   height: 12px !important;
   vertical-align: middle;
 }
 
-.boxo_info_icon svg {
+.boxo_info-icon svg {
   display: block !important;
   width: 100% !important;
   height: 100% !important;
 }
 
-.boxo_info_tooltip {
+.boxo_info-tooltip {
   /* Reset */
   white-space: normal;
   text-align: left;
@@ -84,4 +77,26 @@
   visibility: hidden;
   opacity: 0;
   transition: visibility 0.2s, opacity 0.2s;
+}
+
+/* Position before shipping */
+
+.boxo_bs-header {
+  /* Prevent table header from being hidden by another plugin. */
+  display: table-cell;
+}
+
+/* Position after order notes */
+
+.boxo_aon-label {
+  display: inline !important;
+}
+
+.boxo_aon-label::before {
+  content: ' ';
+}
+
+.boxo_aon-label:first-of-type::after {
+  content: '\A';
+  white-space: pre;
 }

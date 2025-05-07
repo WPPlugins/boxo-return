@@ -11,6 +11,8 @@ if (!class_exists('Boxo_Options')) {
         public const PRODUCT_ALLOW_MODE_INCLUDED_ONLY = 'included_only';
         public const SELECTION_MODE_CHOICE = 'choice';
         public const SELECTION_MODE_FORCE_REUSABLE = 'force_reusable';
+        public const PICKER_POSITION_BEFORE_SHIPPING = 'before_shipping';
+        public const PICKER_POSITION_AFTER_ORDER_NOTES = 'after_order_notes';
         public const DEFAULT_PACKAGING_REUSABLE = Boxo_Constants::PACKAGING_REUSABLE;
         public const DEFAULT_PACKAGING_DISPOSABLE = Boxo_Constants::PACKAGING_DISPOSABLE;
 
@@ -20,6 +22,7 @@ if (!class_exists('Boxo_Options')) {
             'disposable_fee_enabled' => false,
             'disposable_fee_cents' => 25,
             'selection_mode' => self::SELECTION_MODE_CHOICE,
+            'picker_position' => self::PICKER_POSITION_BEFORE_SHIPPING,
             'default_packaging' => self::DEFAULT_PACKAGING_REUSABLE,
             'info_url' => '',
             'product_allow_mode' => self::PRODUCT_ALLOW_MODE_ALL,
@@ -73,6 +76,13 @@ if (!class_exists('Boxo_Options')) {
          */
         public static function selection_mode() {
             return self::option("selection_mode");
+        }
+
+        /**
+         * @return string Position of the packaging picker on the checkout page.
+         */
+        public static function picker_position() {
+            return self::option("picker_position");
         }
 
         /**
