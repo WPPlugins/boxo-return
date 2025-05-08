@@ -42,8 +42,8 @@ if (!class_exists('Boxo_Checkout')) {
             if (!Boxo_Checkout::should_load()) {
                 return;
             }
-            wp_enqueue_style('boxo_checkout', plugins_url('checkout.css', __FILE__));
-            wp_enqueue_script_module('boxo_checkout', plugins_url('checkout.js', __FILE__));
+            wp_enqueue_style('boxo_checkout', plugins_url('boxo-checkout.css', __FILE__), [], BOXO_RETURN_PLUGIN_VERSION);
+            wp_enqueue_script_module('boxo_checkout', plugins_url('boxo-checkout.js', __FILE__), [], BOXO_RETURN_PLUGIN_VERSION);
         }
 
         public static function add_plugin_data() {
