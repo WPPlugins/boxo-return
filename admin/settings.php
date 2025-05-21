@@ -26,6 +26,11 @@ if (!class_exists('Boxo_Settings')) {
 
             register_setting('boxo', 'boxo_options');
 
+            // Allow Shop Manager role to update settings.
+            add_filter('option_page_capability_boxo', function () {
+                return 'manage_woocommerce';
+            });
+
             add_settings_section(
                 'section',
                 __('Settings', 'boxo-return'),
