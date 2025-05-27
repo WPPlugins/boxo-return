@@ -239,13 +239,8 @@ if (!class_exists('Boxo_Checkout')) {
             }
 
             if (!$_POST) {
-                // TEMP log:
-                Boxo_Browser_Logger::log("No post");
                 return;
             }
-
-            // TEMP log:
-            Boxo_Browser_Logger::log("Calculating fees");
 
             if (isset($_POST['post_data'])) {
                 parse_str($_POST['post_data'], $post_data);
@@ -256,16 +251,10 @@ if (!class_exists('Boxo_Checkout')) {
 
             // If Boxo is not available for postal code, do not add any fees.
             if (!isset($post_data['boxo_packaging'])) {
-                // TEMP log:
-                Boxo_Browser_Logger::log("Packaging not set");
-
                 return;
             }
 
             if ($post_data['boxo_packaging'] === Boxo_Constants::PACKAGING_REUSABLE) {
-                // TEMP log:
-                Boxo_Browser_Logger::log("Adding deposit");
-
                 WC()->cart->add_fee(
                     __('Deposit', 'boxo-return'),
                     Boxo_Options::deposit_cents() / 100,
@@ -274,9 +263,6 @@ if (!class_exists('Boxo_Checkout')) {
                 return;
             }
             if (Boxo_Options::disposable_fee_enabled()) {
-                // TEMP log:
-                Boxo_Browser_Logger::log("Adding disposable fee");
-
                 $feeInclTax = Boxo_Options::disposable_fee_cents() / 100;
                 $rates = WC_Tax::get_rates('');
                 $tax = array_sum(WC_Tax::calc_inclusive_tax($feeInclTax, $rates));
