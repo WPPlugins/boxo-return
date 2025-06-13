@@ -19,14 +19,7 @@ if (!class_exists('Boxo_Checkout')) {
             add_action('wp_head', 'Boxo_Checkout::add_plugin_data');
 
             // Add packaging field.
-            switch (Boxo_Options::picker_position()) {
-                case Boxo_Options::PICKER_POSITION_BEFORE_SHIPPING:
-                    add_action('woocommerce_review_order_before_shipping', 'Boxo_Checkout::add_packaging_field_before_shipping');
-                    break;
-                case Boxo_Options::PICKER_POSITION_AFTER_ORDER_NOTES:
-                    add_action('woocommerce_after_order_notes', 'Boxo_Checkout::add_packaging_field_after_order_notes');
-                    break;
-            }
+            add_action('woocommerce_review_order_before_shipping', 'Boxo_Checkout::add_packaging_field');
 
             // Add deposit or disposable fee to total price. 
             add_action('woocommerce_cart_calculate_fees', 'Boxo_Checkout::calculate_fees');
@@ -65,7 +58,7 @@ if (!class_exists('Boxo_Checkout')) {
             HTML;
         }
 
-        public static function add_packaging_field_before_shipping() {
+        public static function add_packaging_field() {
             if (!Boxo_Checkout::should_load()) {
                 return;
             }
@@ -118,7 +111,7 @@ if (!class_exists('Boxo_Checkout')) {
             // A hidden input shows whether Boxo is available so that validation can run accordingly.
             echo <<<HTML
             <tr id="boxo_container" class="woocommerce-shipping-totals shipping">
-                <th class="boxo_bs-header">$field_strings_safe[title_html]</th>
+                <th class="boxo_header">$field_strings_safe[title_html]</th>
                 <td data-title="$field_strings_safe[title_attr]">
                     <div id="boxo_inputs-container"></div>
                     <template id="boxo_inputs-template">
