@@ -1,87 +1,154 @@
 <?php
+
 if (!defined('ABSPATH')) {
     // Exit if accessed directly.
     exit;
 }
 
+use Automattic\WooCommerce\Blocks\Utils\CartCheckoutUtils;
+
 // Add Boxo features to checkout page after WooCommerce has loaded.
-add_action('woocommerce_init', 'Boxo_Checkout::init', 10);
+add_action('woocommerce_init', 'Boxo_Checkout::init');
 
+// On trigger, eg. change in packaging selection, an AJAX request is made to
+// ?wc-ajax=update-order-review. This request contains the selected packaging.
+// This value is normally added to the AJAX because the form with class="checkout"
+// is serialized as post_data. However, when the plugin inputs are outside of the
+// checkout form, this does not work. To solve this, the selected packaging is
+// also added to the AJAX request by script.
 if (!class_exists('Boxo_Checkout')) {
-    class Boxo_Checkout {
+    class Boxo_Checkout
+    {
         private const DEFAULT_INFO_URL = 'https://www.boxo.nu';
+        private const RETURN_POINT_URL = 'https://boxo.nl/inleverpunten';
 
-        public static function init() {
+        /**
+         * @return void
+         */
+        public static function init()
+        {
             // Add css and javascript.
             add_action('wp_enqueue_scripts', 'Boxo_Checkout::enqueue_scripts');
 
-            // Add plugin data: add to head to prevent possible interference from checkout page customizations.
-            add_action('wp_head', 'Boxo_Checkout::add_plugin_data');
+            // Log plugin version to browser console.
+            add_action('wp_head', 'Boxo_Checkout::log_plugin_version');
 
             // Add packaging field.
             add_action('woocommerce_review_order_before_shipping', 'Boxo_Checkout::add_packaging_field');
 
-            // Add deposit or disposable fee to total price. 
+            // Add deposit or disposable fee to total price.
             add_action('woocommerce_cart_calculate_fees', 'Boxo_Checkout::calculate_fees');
-
-            // Validate packaging field on submit.
-            add_action('woocommerce_checkout_process', 'Boxo_Checkout::validate_packaging_field');
 
             // Add packaging field to order meta.
             add_action('woocommerce_checkout_update_order_meta', 'Boxo_Checkout::update_order_meta');
         }
 
-        public static function enqueue_scripts() {
+        /**
+         * @return void
+         */
+        public static function enqueue_scripts()
+        {
             if (!Boxo_Checkout::should_load()) {
                 return;
             }
             wp_enqueue_style('boxo_checkout', plugins_url('boxo-checkout.css', __FILE__), [], BOXO_RETURN_PLUGIN_VERSION);
             wp_enqueue_script_module('boxo_checkout', plugins_url('boxo-checkout.js', __FILE__), [], BOXO_RETURN_PLUGIN_VERSION);
+            add_filter(
+                'script_module_data_boxo_checkout',
+                function ($data) {
+                    // If filter arg type is incorrect due to external code, just get out of the way and return the arg.
+                    if (!is_array($data)) {
+                        return $data;
+                    }
+                    // @phpstan-ignore function.alreadyNarrowedType (method_exists is used to support older WooCommerce versions, it can be removed later.)
+                    if (method_exists(CartCheckoutUtils::class, 'is_checkout_block_default')) {
+                        $data['isBlocksCheckout'] = CartCheckoutUtils::is_checkout_block_default();
+                    }
+                    return $data;
+                }
+            );
         }
 
-        public static function add_plugin_data() {
+        /**
+         * @return void
+         */
+        public static function log_plugin_version()
+        {
             $boxo_version_safe = BOXO_RETURN_PLUGIN_VERSION;
-            $boxo_available_url_safe = esc_url(rest_url('boxo/available'));
-            $cart_products_safe = esc_attr(implode(',', array_map(fn($item) => $item['product_id'], WC()->cart->cart_contents)));
-            $cart_item_count_safe = esc_attr(WC()->cart->get_cart_contents_count());
-            $shop_country_safe = esc_attr(WC()->countries->get_base_country());
             echo <<<HTML
             <script>
-                window.BoxoReturn = {
-                    boxoVersion: "$boxo_version_safe",
-                    boxoAvailableUrl: "$boxo_available_url_safe",
-                    cartProducts: "$cart_products_safe",
-                    cartItemCount: "$cart_item_count_safe",
-                    shopCountry: "$shop_country_safe",
-                }
+                console.info('[BOXO Return] $boxo_version_safe')
             </script>
             HTML;
         }
 
-        public static function add_packaging_field() {
+        /**
+         * @return void
+         */
+        public static function add_packaging_field()
+        {
             if (!Boxo_Checkout::should_load()) {
                 return;
             }
 
-            $field_strings_safe = self::packaging_field_strings_safe();
-            $reusable_label_safe = self::reusable_label_safe();
-            $disposable_label_safe = self::disposable_label_safe();
+            $result = self::boxo_available_for_request();
+            if (is_string($result['message'])) {
+                $message_safe = esc_js($result['message']);
+                echo <<<HTML
+                <script>console.info('[BOXO Return] $message_safe')</script>
+                HTML;
+            }
+            if (!$result['available']) {
+                return;
+            }
 
-            $force_reusable_inputs = <<<HTML
-            $reusable_label_safe
-            <input name="boxo_packaging" value="$field_strings_safe[reusable_attr]" hidden />
+            $title_html_safe = esc_html__('Shipping packaging', 'boxo-return');
+            $title_attr_safe = esc_attr__('Shipping packaging', 'boxo-return');
+
+            $inputs = Boxo_Options::selection_mode() === Boxo_Options::SELECTION_MODE_FORCE_REUSABLE ?
+                self::inputs_force_reusable()
+                : self::inputs_regular();
+
+            // Based on the HTML for standard shipping inputs in WooCommerce.
+            echo <<<HTML
+            <tr id="boxo_container" class="woocommerce-shipping-totals shipping">
+                <th class="boxo_header">$title_html_safe</th>
+                <td data-title="$title_attr_safe">
+                    $inputs
+                </td>
+            </tr>
             HTML;
+        }
 
-            $regular_inputs = <<<HTML
+        /**
+         * @return string
+         */
+        private static function inputs_regular()
+        {
+            // Persist current selection or use default.
+            $selected = self::get_selected_packaging();
+            $checked = is_string($selected) ? $selected : Boxo_Options::default_packaging();
+
+            $reusable_attr_safe = esc_attr(Boxo_Constants::PACKAGING_REUSABLE);
+            $disposable_attr_safe = esc_attr(Boxo_Constants::PACKAGING_DISPOSABLE);
+            $reusable_label_safe = self::reusable_label_safe();
+            $disposable_safe = esc_html__('Single-use', 'boxo-return');
+            $disposable_fee_formatted_safe = Boxo_Options::disposable_fee_enabled()
+                ? esc_html('+ €' . number_format(Boxo_Options::disposable_fee_cents() / 100, 2, ',', '.'))
+                : '';
+            $reusable_checked_attr_safe = $checked === Boxo_Constants::PACKAGING_REUSABLE ? 'checked' : '';
+            $disposable_checked_attr_safe = $checked === Boxo_Constants::PACKAGING_DISPOSABLE ? 'checked' : '';
+
+            return <<<HTML
             <ul id="shipping_method" class="woocommerce-shipping-methods">
-                <li>
+                <li class="boxo_list-item-reusable">
                     <input 
                         id="boxo_packaging-reusable" 
                         name="boxo_packaging" 
                         class="shipping_method" 
                         type="radio" 
-                        value="$field_strings_safe[reusable_attr]" 
-                        $field_strings_safe[reusable_checked_attr]
+                        value="$reusable_attr_safe" 
+                        $reusable_checked_attr_safe
                     />
                     <label for="boxo_packaging-reusable">
                         $reusable_label_safe
@@ -93,161 +160,80 @@ if (!class_exists('Boxo_Checkout')) {
                         name="boxo_packaging" 
                         class="shipping_method" 
                         type="radio" 
-                        value="$field_strings_safe[disposable_attr]" 
-                        $field_strings_safe[disposable_checked_attr]
+                        value="$disposable_attr_safe" 
+                        $disposable_checked_attr_safe
                     />
-                    <label for="boxo_packaging-disposable">
-                        $disposable_label_safe
+                    <label for="boxo_packaging-disposable">                 
+                        $disposable_safe
+                        $disposable_fee_formatted_safe
                     </label>
                 </li>
             </ul>
             HTML;
-
-            $inputs = Boxo_Options::selection_mode() === Boxo_Options::SELECTION_MODE_FORCE_REUSABLE ?
-                $force_reusable_inputs
-                : $regular_inputs;
-
-            // Based on the HTML for standard shipping inputs in WooCommerce.
-            // A hidden input shows whether Boxo is available so that validation can run accordingly.
-            echo <<<HTML
-            <tr id="boxo_container" class="woocommerce-shipping-totals shipping">
-                <th class="boxo_header">$field_strings_safe[title_html]</th>
-                <td data-title="$field_strings_safe[title_attr]">
-                    <div id="boxo_inputs-container"></div>
-                    <template id="boxo_inputs-template">
-                        <input type="hidden" name="boxo_available" value="true">
-                        $inputs
-                    </template>
-                </td>
-            </tr>
-            HTML;
         }
 
-        public static function add_packaging_field_after_order_notes() {
-            if (!Boxo_Checkout::should_load()) {
-                return;
-            }
-
-            $field_strings_safe = self::packaging_field_strings_safe();
+        /**
+         * @return string
+         */
+        private static function inputs_force_reusable()
+        {
             $reusable_label_safe = self::reusable_label_safe();
-            $disposable_label_safe = self::disposable_label_safe();
+            $reusable_attr_safe = esc_attr(Boxo_Constants::PACKAGING_REUSABLE);
 
-            $force_reusable_inputs = <<<HTML
+            return <<<HTML
             $reusable_label_safe
-            <input name="boxo_packaging" value="$field_strings_safe[reusable_attr]" hidden />
-            HTML;
-
-            $regular_inputs = <<<HTML
-            <span class="woocommerce-input-wrapper">
-                <input 
-                    id="boxo_packaging-reusable"
-                    name="boxo_packaging" 
-                    class="input-radio boxo_aon-input" 
-                    type="radio" 
-                    value="$field_strings_safe[reusable_attr]" 
-                    $field_strings_safe[reusable_checked_attr] 
-                >
-                <label for="boxo_packaging-reusable" class="radio boxo_aon-label">
-                    $reusable_label_safe
-                </label>
-                <input 
-                    id="boxo_packaging-disposable" 
-                    name="boxo_packaging" 
-                    class="input-radio boxo_aon-input" 
-                    type="radio" 
-                    value="$field_strings_safe[disposable_attr]" 
-                    $field_strings_safe[disposable_checked_attr] 
-                >
-                <label for="boxo_packaging-disposable" class="radio boxo_aon-label">
-                    $disposable_label_safe
-                </label>
-            </span>
-            HTML;
-
-            $inputs = Boxo_Options::selection_mode() === Boxo_Options::SELECTION_MODE_FORCE_REUSABLE ?
-                $force_reusable_inputs
-                : $regular_inputs;
-
-            // Based on the output of woocommerce_form_field().
-            // A hidden input shows whether Boxo is available so that validation can run accordingly.
-            echo <<<HTML
-            <div id="boxo_container" class="woocommerce-additional-fields__field-wrapper">
-                <p class="form-row form-row-wide validate-required" id="boxo_packaging_field" data-priority="">
-                    <label for="boxo_packaging_val1" class="">$field_strings_safe[title_html]
-                        <abbr class="required" title="required">*</abbr>
-                    </label>
-                    <span id="boxo_inputs-container"></span>
-                    <template id="boxo_inputs-template">
-                        <input type="hidden" name="boxo_available" value="true">
-                        $inputs
-                    </template>
-                </p>
-            </div>
+            <input name="boxo_packaging" value="$reusable_attr_safe" hidden />
             HTML;
         }
 
-        private static function packaging_field_strings_safe() {
-            return [
-                'reusable_checked_attr' => esc_attr(Boxo_Options::default_packaging() === Boxo_Constants::PACKAGING_REUSABLE ? 'checked' : ''),
-                'disposable_checked_attr' => esc_attr(Boxo_Options::default_packaging() === Boxo_Constants::PACKAGING_DISPOSABLE ? 'checked' : ''),
-                'reusable_attr' => esc_attr(Boxo_Constants::PACKAGING_REUSABLE),
-                'disposable_attr' => esc_attr(Boxo_Constants::PACKAGING_DISPOSABLE),
-                'title_html' => esc_html__('Packaging', 'boxo-return'),
-                'title_attr' => esc_attr__('Packaging', 'boxo-return'),
-            ];
-        }
-
-        private static function reusable_label_safe() {
+        /**
+         * @return string
+         */
+        private static function reusable_label_safe()
+        {
             $heart_icon_safe = file_get_contents(WP_PLUGIN_DIR . '/boxo-return/icons/heart.svg');
             $reusable_safe = esc_html__('Reusable (deposit)', 'boxo-return');
-            $info_url_safe = esc_url(Boxo_Options::info_url() ?: self::DEFAULT_INFO_URL);
+            $info_url_option = Boxo_Options::info_url();
+            $info_url_safe = esc_url($info_url_option !== '' ? $info_url_option : self::DEFAULT_INFO_URL);
             $info_icon_safe = file_get_contents(WP_PLUGIN_DIR . '/boxo-return/icons/info.svg');
-            $info_safe = sprintf(esc_html__('Nice, there is a return point near you! Return the packaging at a return point to get your deposit (€%s) back right away. Click for more information.', 'boxo-return'), number_format(Boxo_Options::deposit_cents() / 100, 2, ',', '.'));
+            $info_safe = sprintf(esc_html__('Together we reduce packaging waste. Thanks for your help! Easy return nearby, get your €%s deposit back directly.', 'boxo-return'), number_format(Boxo_Options::deposit_cents() / 100, 2, ',', '.'), );
+            $info_return_point_url_safe = esc_url(self::RETURN_POINT_URL);
+            $info_return_point_safe = esc_html__('Find a BOXO return point.', 'boxo-return');
 
             return <<<HTML
             <span class="boxo_option-icon">$heart_icon_safe</span> 
             $reusable_safe
-            <a class="boxo_info-container" href="$info_url_safe" target="_blank">
-                <span class="boxo_info-icon">$info_icon_safe</span>
-                <span class="boxo_info-tooltip">$info_safe</span>
-            </a>
+            <span class="boxo_info-container">
+                <a href="$info_url_safe" target="_blank">
+                    <span class="boxo_info-icon">$info_icon_safe</span>
+                </a>
+                <span class="boxo_info-tooltip">
+                    $info_safe <a href="$info_return_point_url_safe" target="_blank">$info_return_point_safe</a>
+                </span>
+            </span>
             HTML;
         }
 
-        private static function disposable_label_safe() {
-            $disposable_fee_formatted_safe = Boxo_Options::disposable_fee_enabled() ? esc_html('+ €' . number_format(Boxo_Options::disposable_fee_cents() / 100, 2, ',', '.')) : '';
-            $trash_icon_safe = file_get_contents(WP_PLUGIN_DIR . '/boxo-return/icons/trash.svg');
-            $disposable_safe = esc_html__('Disposable', 'boxo-return');
-
-            return <<<HTML
-            <span class="boxo_option-icon">$trash_icon_safe</span>
-            $disposable_safe
-            $disposable_fee_formatted_safe
-            HTML;
-        }
-
-        public static function calculate_fees() {
+        /**
+         * @return void
+         */
+        public static function calculate_fees()
+        {
             if (!Boxo_Checkout::should_load()) {
                 return;
             }
 
-            if (!$_POST) {
-                return;
-            }
-
-            if (isset($_POST['post_data'])) {
-                parse_str($_POST['post_data'], $post_data);
-            } else {
-                // Fallback for final checkout (non-AJAX).
-                $post_data = $_POST;
-            }
-
             // If Boxo is not available for postal code, do not add any fees.
-            if (!isset($post_data['boxo_packaging'])) {
+            if (!self::boxo_available_for_request()['available']) {
                 return;
             }
 
-            if ($post_data['boxo_packaging'] === Boxo_Constants::PACKAGING_REUSABLE) {
+            $selected = self::get_selected_packaging();
+            $packaging = is_string($selected)
+                ? $selected
+                : Boxo_Options::default_packaging();
+
+            if ($packaging === Boxo_Constants::PACKAGING_REUSABLE) {
                 WC()->cart->add_fee(
                     __('Deposit', 'boxo-return'),
                     Boxo_Options::deposit_cents() / 100,
@@ -255,56 +241,223 @@ if (!class_exists('Boxo_Checkout')) {
                 );
                 return;
             }
+
             if (Boxo_Options::disposable_fee_enabled()) {
                 $feeInclTax = Boxo_Options::disposable_fee_cents() / 100;
                 $rates = WC_Tax::get_rates('');
                 $tax = array_sum(WC_Tax::calc_inclusive_tax($feeInclTax, $rates));
                 $feeExclTax = $feeInclTax - $tax;
                 WC()->cart->add_fee(
-                    __('Disposable packaging', 'boxo-return'),
+                    __('Single-use packaging', 'boxo-return'),
                     $feeExclTax,
                     true // Disposable fee is taxable.
                 );
             }
         }
 
-        public static function validate_packaging_field() {
-            if (!Boxo_Checkout::should_load() || !$_POST) {
-                return;
-            }
-
-            if (isset($_POST['post_data'])) {
-                parse_str($_POST['post_data'], $post_data);
-            } else {
-                // Fallback for final checkout (non-AJAX).
-                $post_data = $_POST;
-            }
-
-            $boxo_available = isset($post_data['boxo_available']) && $post_data['boxo_available'] === "true";
-            if (!$boxo_available) {
-                return;
-            }
-
-            if (!isset($post_data['boxo_packaging'])) {
-                wc_add_notice(esc_html__('Select a packaging option.', 'boxo-return'), 'error');
-            }
-        }
-
-        public static function update_order_meta($order_id) {
+        /**
+         * @param mixed $order_id
+         * @return void
+         */
+        public static function update_order_meta($order_id)
+        {
             if (!Boxo_Checkout::should_load()) {
                 return;
             }
 
             $order = wc_get_order($order_id);
-            $boxo_available = !empty($_POST['boxo_packaging']);
-            $boxo_packaging = $boxo_available ? sanitize_text_field($_POST['boxo_packaging']) : Boxo_Constants::PACKAGING_DISPOSABLE;
-            $order->update_meta_data('boxo_packaging', $boxo_packaging);
+            if (is_bool($order)) {
+                return;
+            }
+
+            $selected = self::get_selected_packaging();
+            $packaging = self::boxo_available_for_request()['available'] && is_string($selected)
+                ? sanitize_text_field($selected)
+                : Boxo_Constants::PACKAGING_DISPOSABLE;
+            $order->update_meta_data('boxo_packaging', $packaging);
             $order->save_meta_data();
         }
 
-        public static function should_load() {
+        /**
+         * @return bool
+         */
+        public static function should_load()
+        {
             // Only load on the actual checkout page, not on the order received page.
             return is_checkout() && !is_wc_endpoint_url('order-received');
+        }
+
+        /**
+         * @var array{available: bool, message: string|null}|null
+         */
+        private static $boxo_available_for_request_cache = null;
+
+        /**
+         * Check the availability of BOXO for the current customer and cart.
+         * Results are cached per incoming request.
+         * @return array{available: bool, message: string|null}
+         */
+        private static function boxo_available_for_request()
+        {
+            if (is_array(self::$boxo_available_for_request_cache)) {
+                return self::$boxo_available_for_request_cache;
+            }
+            $res = self::boxo_available_for_request_inner();
+            self::$boxo_available_for_request_cache = $res;
+            return $res;
+        }
+
+        /**
+         * @return array{available: bool, message: string|null}
+         */
+        private static function boxo_available_for_request_inner()
+        {
+            // WooCommerce handles choice between billing/shipping address internally:
+            // if only billing address is supplied, this will be used as shipping address.
+            $customer = WC()->customer;
+            $postal_code_raw = $customer->get_shipping_postcode();
+            $country = $customer->get_shipping_country();
+
+            // Parse postal code.
+            ['valid' => $valid, 'postal_code' => $postal_code] = Boxo_Postal_Code::parse($postal_code_raw);
+            if (!$valid || !is_string($postal_code)) {
+                return [
+                    'available' => false,
+                    'message' => null,
+                ];
+            }
+
+            // Check whether local pickup is selected.
+            $local_pickup = false;
+            $shipping_methods = WC()->session->get('chosen_shipping_methods');
+            if (is_array($shipping_methods)) {
+                foreach ($shipping_methods as $method) {
+                    if (is_string($method) && strpos($method, 'local_pickup') === 0) {
+                        $local_pickup = true;
+                        break;
+                    }
+                }
+            }
+
+            // Map cart products.
+            $cart_products = [];
+            foreach (WC()->cart->get_cart_contents() as $item) {
+                if (!is_array($item) || !isset($item['product_id']) || !is_int($item['product_id']) ||
+                    !isset($item['data']) || !($item['data'] instanceof WC_Product_Simple)) {
+                    continue;
+                }
+                $category_ids = array_filter(
+                    $item['data']->get_category_ids(),
+                    function ($id) {
+                        return is_int($id);
+                    }
+                );
+                array_push($cart_products, [
+                    'id' => $item['product_id'],
+                    'category_ids' => $category_ids,
+                ]);
+            }
+
+            // Map included/excluded category IDs.
+            $category_allow_mode = Boxo_Options::category_allow_mode();
+            $category_allow_mode_ids = [];
+            switch ($category_allow_mode) {
+                case Boxo_Constants::CATEGORY_ALLOW_MODE_ALL_EXCEPT_EXCLUDED:
+                    $category_allow_mode_ids = array_map(
+                        function ($str) {
+                            return intval($str);
+                        },
+                        explode(',', Boxo_Options::excluded_category_ids())
+                    );
+                    break;
+                case Boxo_Constants::CATEGORY_ALLOW_MODE_INCLUDED_ONLY:
+                    $category_allow_mode_ids = array_map(
+                        function ($str) {
+                            return intval($str);
+                        },
+                        explode(',', Boxo_Options::included_category_ids())
+                    );
+                    break;
+            }
+
+            // Map included/excluded product IDs.
+            $product_allow_mode = Boxo_Options::product_allow_mode();
+            $product_allow_mode_ids = [];
+            switch ($product_allow_mode) {
+                case Boxo_Constants::PRODUCT_ALLOW_MODE_ALL_EXCEPT_EXCLUDED:
+                    $product_allow_mode_ids = array_map(
+                        function ($str) {
+                            return intval($str);
+                        },
+                        explode(',', Boxo_Options::excluded_product_ids())
+                    );
+                    break;
+                case Boxo_Constants::PRODUCT_ALLOW_MODE_INCLUDED_ONLY:
+                    $product_allow_mode_ids = array_map(
+                        function ($str) {
+                            return intval($str);
+                        },
+                        explode(',', Boxo_Options::included_product_ids())
+                    );
+                    break;
+            }
+
+            // Check order eligibility.
+            ['eligible' => $eligible, 'reason' => $reason] = Boxo_Eligible::eligible([
+                'local_pickup' => $local_pickup,
+                'country' => $country,
+                'cart_limit' => Boxo_Options::cart_limit_enabled() ? Boxo_Options::cart_limit() : null,
+                'cart_contents_count' => WC()->cart->get_cart_contents_count(),
+                'category_allow_mode' => $category_allow_mode,
+                'category_allow_mode_ids' => $category_allow_mode_ids,
+                'product_allow_mode' => $product_allow_mode,
+                'product_allow_mode_ids' => $product_allow_mode_ids,
+                'cart_products' => $cart_products,
+            ]);
+            if (!$eligible) {
+                return [
+                    'available' => false,
+                    'message' => $reason,
+                ];
+            }
+
+            // Check availability at postal code.
+            ['success' => $success, 'available' => $available, 'cached' => $cached] =
+                Boxo_Return_Api::service_available($postal_code);
+            if (!$success) {
+                return [
+                    'available' => false,
+                    'message' => 'Internal server error',
+                ];
+            }
+            $message = $available === true ? 'Available' : 'Not available at postal code';
+            return [
+                'available' => $available === true ? true : false,
+                'message' => $cached ? $message . ' (cached)' : $message,
+            ];
+        }
+
+        /**
+         * @return string|null
+         */
+        private static function get_selected_packaging()
+        {
+            // In AJAX requests in standard woocommerce checkouts, the selected packaging
+            // will be inside the post_data field.
+            if (isset($_POST['post_data']) && is_string($_POST['post_data'])) {
+                $post_data = [];
+                parse_str($_POST['post_data'], $post_data);
+                if (isset($post_data['boxo_packaging']) && is_string($post_data['boxo_packaging'])) {
+                    return $post_data['boxo_packaging'];
+                }
+            }
+
+            // In custom woocommerce checkouts the value is added to $_POST by our script.
+            // Also, in non-AJAX requests (eg. checkout submit) the value will be in $_POST.
+            if (isset($_POST['boxo_packaging']) && is_string($_POST['boxo_packaging'])) {
+                return $_POST['boxo_packaging'];
+            }
+            return null;
         }
     }
 }

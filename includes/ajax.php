@@ -1,57 +1,123 @@
 <?php
+
 if (!class_exists('Boxo_Ajax')) {
-    class Boxo_Ajax {
-        private const MAX_ITEMS = 100;
+    class Boxo_Ajax
+    {
+        private const PAGE_SIZE = 50;
 
         /**
          * Searches for WooCommerce products.
-         * 
-         * Required params: 
+         *
+         * Required params:
          * - nonce
-         * 
+         *
          * Optional params:
          * - keyword: the keyword to search for. If not supplied, all products (within the page limit) will be returned.
-         * - skip: a comma-separated list of product IDs that should be skipped.
+         * - cursor: a base64-encoded cursor containing the title and ID of the last fetched product.
+         *
+         * @return void
          */
-        public static function handle_product_search() {
+        public static function handle_product_search()
+        {
             // Check nonce.
             check_ajax_referer('boxo');
 
-            $keyword = $_GET['keyword'];
-            $skip = $_GET['skip'];
+            $keyword = isset($_GET['keyword']) && is_string($_GET['keyword']) && $_GET['keyword'] !== ''
+                ? $_GET['keyword']
+                : null;
+            $cursor_raw = isset($_GET['cursor']) && is_string($_GET['cursor']) && $_GET['cursor'] !== ''
+                ? $_GET['cursor']
+                : null;
+
+            // Default when no cursor is added.
+            $cursor = [
+                'title' => '',
+                'id' => 0,
+            ];
+            if (is_string($cursor_raw)) {
+                $cursor_json = base64_decode($cursor_raw, true);
+                if (!is_string($cursor_json)) {
+                    wc_get_logger()->error('Invalid $cursor_json input');
+                    wp_send_json_error('Internal server error', 500);
+                }
+                $decoded = json_decode($cursor_json, true);
+                if (
+                    !is_array($decoded) ||
+                    !isset($decoded['title'], $decoded['id']) ||
+                    !is_string($decoded['title']) ||
+                    !is_int($decoded['id'])
+                ) {
+                    wc_get_logger()->error('Invalid cursor structure');
+                    wp_send_json_error('Internal server error', 500);
+                }
+                $cursor = [
+                    'title' => $decoded['title'],
+                    'id' => $decoded['id'],
+                ];
+            }
 
             global $wpdb;
-            $skip_ids = explode(',', $skip);
-            $skip_ids_safe = implode(",", array_map(fn($id) => esc_sql($id), $skip_ids));
+            if (!($wpdb instanceof wpdb)) {
+                wc_get_logger()->error('Invalid $wpdb');
+                wp_send_json_error('Internal server error', 500);
+            }
+
             $query = "SELECT ID FROM {$wpdb->prefix}posts
-                        WHERE post_type = 'product'"
-                . ($skip_ids_safe ? " AND ID NOT IN ($skip_ids_safe)" : "") .
-                " AND post_status != 'trash'
-                        AND post_status != 'auto-draft'
-                        AND post_title LIKE %s
-                        ORDER BY post_title ASC
-                        LIMIT %d";
+                WHERE post_type = 'product'
+                AND post_status != 'trash'
+                AND post_status != 'auto-draft'
+                AND post_title LIKE %s
+                AND (post_title > %s OR (post_title = %s AND ID > %d))
+                ORDER BY post_title ASC, ID asc
+                LIMIT %d";
             $rows = $wpdb->get_results($wpdb->prepare(
+                // @phpstan-ignore argument.type (Since WordPress 6.2.0, this can be solved nicely with %i, but this solution is not used out of backwards compatibility.)
                 $query,
                 // If keyword is empty, the first items are returned.
-                '%' . $keyword . '%',
-                self::MAX_ITEMS
+                '%' . $wpdb->esc_like($keyword ?? '') . '%',
+                $cursor['title'],
+                $cursor['title'],
+                $cursor['id'],
+                self::PAGE_SIZE,
             ), ARRAY_A);
+            if (!is_array($rows)) {
+                wc_get_logger()->error('Invalid $rows');
+                wp_send_json_error('Internal server error', 500);
+            }
 
-            $products = array_map(function ($row) {
+            $products = [];
+            foreach ($rows as $row) {
                 $product = wc_get_product($row['ID']);
-                return [
+                if (!($product instanceof WC_Product)) {
+                    continue;
+                }
+                $image_data = wp_get_attachment_image_src(
+                    intval($product->get_image_id()),
+                    [30, 30],
+                );
+                array_push($products, [
                     'id' => $product->get_id(),
                     'title' => $product->get_title(),
-                    'image' => wp_get_attachment_image_src(
-                        $product->get_image_id(),
-                        [30, 30],
-                    )[0],
-                ];
-            }, $rows);
+                    'image' => is_array($image_data) ? $image_data[0] : null,
+                ]);
+            }
 
-            wp_send_json($products);
-            wp_die();
+            $res_cursor = null;
+            if (count($products) > 0) {
+                $cursor_json = json_encode([
+                    'id' => $products[count($products) - 1]['id'],
+                    'title' => $products[count($products) - 1]['title'],
+                ]);
+                if (!is_string($cursor_json)) {
+                    wc_get_logger()->error('Invalid $cursor_json');
+                    wp_send_json_error('Internal server error', 500);
+                }
+                $res_cursor = base64_encode($cursor_json);
+            }
+            wp_send_json([
+                'data' => $products,
+                'cursor' => $res_cursor,
+            ]);
         }
     }
 }

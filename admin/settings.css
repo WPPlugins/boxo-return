@@ -1,9 +1,9 @@
 [x-cloak] {
-  display: none !important;
+    display: none !important;
 }
 
 .boxo_settings-field {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
 }

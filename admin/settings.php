@@ -1,4 +1,5 @@
 <?php
+
 if (!defined('ABSPATH')) {
     // Exit if accessed directly.
     exit;
@@ -11,15 +12,24 @@ add_action('admin_init', 'Boxo_Settings::init');
 add_action('admin_enqueue_scripts', 'Boxo_Settings::enqueue_scripts');
 
 // When saving, make sure checkbox input is saved as boolean.
-add_filter('pre_update_option_boxo_options', function ($val) {
-    $val['disposable_fee_enabled'] = isset($val['disposable_fee_enabled']) ? true : false;
-    $val['cart_limit_enabled'] = isset($val['cart_limit_enabled']) ? true : false;
-    return $val;
+add_filter('pre_update_option_boxo_options', function ($vals) {
+    // If filter arg type is incorrect due to external code, just get out of the way and return the arg.
+    if (!is_array($vals)) {
+        return $vals;
+    }
+    $vals['disposable_fee_enabled'] = isset($vals['disposable_fee_enabled']) ? true : false;
+    $vals['cart_limit_enabled'] = isset($vals['cart_limit_enabled']) ? true : false;
+    return $vals;
 }, 10, 1);
 
 if (!class_exists('Boxo_Settings')) {
-    class Boxo_Settings {
-        public static function init() {
+    class Boxo_Settings
+    {
+        /**
+         * @return void
+         */
+        public static function init()
+        {
             if (!current_user_can('manage_woocommerce')) {
                 return;
             }
@@ -64,7 +74,7 @@ if (!class_exists('Boxo_Settings')) {
 
             add_settings_field(
                 'disposable_fee_enabled',
-                __('Disposable packaging fee', 'boxo-return'),
+                __('Single-use packaging fee', 'boxo-return'),
                 'Boxo_Settings::add_disposable_fee_enabled_field',
                 'boxo',
                 'section',
@@ -99,8 +109,20 @@ if (!class_exists('Boxo_Settings')) {
             );
 
             add_settings_field(
+                'category_allow_mode',
+                __('Category filter', 'boxo-return'),
+                'Boxo_Settings::add_category_allow_mode_field',
+                'boxo',
+                'section',
+                [
+                    'label_for' => 'boxo_category-allow-mode-select',
+                    'class' => 'boxo_row',
+                ]
+            );
+
+            add_settings_field(
                 'product_allow_mode',
-                __('Allowed in reusable packaging', 'boxo-return'),
+                __('Product filter', 'boxo-return'),
                 'Boxo_Settings::add_product_allow_mode_field',
                 'boxo',
                 'section',
@@ -122,24 +144,38 @@ if (!class_exists('Boxo_Settings')) {
                 ]
             );
 
-            wp_enqueue_style('boxo_product_picker', plugins_url('product-picker.css', __FILE__));
-            wp_enqueue_style('boxo_settings', plugins_url('settings.css', __FILE__));
+            wp_enqueue_style('boxo_product_picker', plugins_url('product-picker.css', __FILE__), [], BOXO_RETURN_PLUGIN_VERSION);
+            wp_enqueue_style('boxo_settings', plugins_url('settings.css', __FILE__), [], BOXO_RETURN_PLUGIN_VERSION);
         }
 
-        public static function add_section_header() {
+        /**
+         * @return void
+         */
+        public static function add_section_header()
+        {
             // Empty but required.
         }
 
-        public static function enqueue_scripts($hook_suffix) {
-            // Only load on boxo-return admin page.
-            if (!str_contains($hook_suffix, 'boxo-return')) {
+        /**
+         * @param mixed $hook_suffix
+         * @return void
+         */
+        public static function enqueue_scripts($hook_suffix)
+        {
+            // Only load on admin page for boxo-return.
+            if (!is_string($hook_suffix) || strpos($hook_suffix, 'boxo-return') === false) {
                 return;
             }
-            wp_enqueue_script('alpine', 'https://cdn.jsdelivr.net/npm/alpinejs@3.14.5/dist/cdn.min.js', null, '3.14.5', true);
-            wp_enqueue_script('boxo_product_picker', plugins_url('product-picker.js', __FILE__));
+            wp_enqueue_script('alpine-intersect', 'https://cdn.jsdelivr.net/npm/@alpinejs/intersect@3.14.5/dist/cdn.min.js', [], '3.14.5', true);
+            wp_enqueue_script('alpine', 'https://cdn.jsdelivr.net/npm/alpinejs@3.14.5/dist/cdn.min.js', [], '3.14.5', true);
+            wp_enqueue_script('boxo_product_picker', plugins_url('product-picker.js', __FILE__), [], BOXO_RETURN_PLUGIN_VERSION);
         }
 
-        public static function add_api_key_field() {
+        /**
+         * @return void
+         */
+        public static function add_api_key_field()
+        {
             $value_safe = esc_attr(Boxo_Options::api_key());
             $description_safe = esc_html__('Enter the API key provided by BOXO Return.', 'boxo-return');
             // The actual API key needs to be present in this input, so that it will not be cleared from storage on save.
@@ -156,20 +192,28 @@ if (!class_exists('Boxo_Settings')) {
             HTML;
         }
 
-        public static function add_deposit_cents_field() {
-            $value_safe = esc_attr(Boxo_Options::deposit_cents());
+        /**
+         * @return void
+         */
+        public static function add_deposit_cents_field()
+        {
+            $value_safe = esc_attr(strval(Boxo_Options::deposit_cents()));
             echo <<<HTML
             <input id="boxo_deposit-cents-input" name="boxo_options[deposit_cents]" type="number" min="0" max="10000" value="$value_safe">
             HTML;
         }
 
-        public static function add_disposable_fee_enabled_field() {
+        /**
+         * @return void
+         */
+        public static function add_disposable_fee_enabled_field()
+        {
             $enabled = Boxo_Options::disposable_fee_enabled();
             $enabled_safe = $enabled ? 'true' : 'false';
             $checked_attb_safe = $enabled ? 'checked' : '';
-            $label_safe = esc_html__('Enable disposable packaging fee', 'boxo-return');
+            $label_safe = esc_html__('Enable single-use packaging fee', 'boxo-return');
             $description_safe = esc_html__('If enabled, a fee is charged when the customer does not select reusable packaging.', 'boxo-return');
-            $fee_safe = esc_attr(Boxo_Options::disposable_fee_cents());
+            $fee_safe = esc_attr(strval(Boxo_Options::disposable_fee_cents()));
             $cents_label_safe = esc_html__('Fee in cents:', 'boxo-return');
             echo <<<HTML
             <div class="boxo_settings-field" x-data="{enabled: $enabled_safe}">
@@ -202,7 +246,11 @@ if (!class_exists('Boxo_Settings')) {
             HTML;
         }
 
-        public static function add_selection_mode_field() {
+        /**
+         * @return void
+         */
+        public static function add_selection_mode_field()
+        {
             $selection_mode = Boxo_Options::selection_mode();
             $default_packaging = Boxo_Options::default_packaging();
 
@@ -211,16 +259,16 @@ if (!class_exists('Boxo_Settings')) {
             $reusable_safe = Boxo_Options::DEFAULT_PACKAGING_REUSABLE;
             $disposable_safe = Boxo_Options::DEFAULT_PACKAGING_DISPOSABLE;
 
-            $choice_selected_attb_safe = $selection_mode == Boxo_Options::SELECTION_MODE_CHOICE ? 'selected' : '';
-            $force_reusable_selected_attb_safe = $selection_mode == Boxo_Options::SELECTION_MODE_FORCE_REUSABLE ? 'selected' : '';
-            $reusable_selected_attb_safe = $default_packaging == Boxo_Options::DEFAULT_PACKAGING_REUSABLE ? 'selected' : '';
-            $disposable_selected_attb_safe = $default_packaging == Boxo_Options::DEFAULT_PACKAGING_DISPOSABLE ? 'selected' : '';
+            $choice_selected_attb_safe = $selection_mode === Boxo_Options::SELECTION_MODE_CHOICE ? 'selected' : '';
+            $force_reusable_selected_attb_safe = $selection_mode === Boxo_Options::SELECTION_MODE_FORCE_REUSABLE ? 'selected' : '';
+            $reusable_selected_attb_safe = $default_packaging === Boxo_Options::DEFAULT_PACKAGING_REUSABLE ? 'selected' : '';
+            $disposable_selected_attb_safe = $default_packaging === Boxo_Options::DEFAULT_PACKAGING_DISPOSABLE ? 'selected' : '';
 
             $default_packaging_label_safe = esc_html__('Default selection:', 'boxo-return');
             $choice_label_safe = esc_html__('Customer chooses packaging', 'boxo-return');
             $force_reusable_label_safe = esc_html__('Always use reusable packaging when possible', 'boxo-return');
             $reusable_label_safe = esc_html__('Reusable packaging', 'boxo-return');
-            $disposable_label_safe = esc_html__('Disposable packaging', 'boxo-return');
+            $disposable_label_safe = esc_html__('Single-use packaging', 'boxo-return');
 
             echo <<<HTML
                 <div class="boxo_settings-field" x-data="{selectionMode: '$selection_mode'}">
@@ -245,7 +293,11 @@ if (!class_exists('Boxo_Settings')) {
             HTML;
         }
 
-        public static function add_info_url_field() {
+        /**
+         * @return void
+         */
+        public static function add_info_url_field()
+        {
             $value_safe = esc_attr(Boxo_Options::info_url());
             $description_safe = esc_html__('Will open in a new tab when the customer clicks the information button. Defaults to BOXO Return homepage.', 'boxo-return');
             echo <<<HTML
@@ -261,20 +313,79 @@ if (!class_exists('Boxo_Settings')) {
             HTML;
         }
 
-        public static function add_product_allow_mode_field() {
+        /**
+         * @return void
+         */
+        public static function add_category_allow_mode_field()
+        {
+            $allow_mode = Boxo_Options::category_allow_mode();
+
+            $all_safe = Boxo_Constants::CATEGORY_ALLOW_MODE_ALL;
+            $all_except_excluded_safe = Boxo_Constants::CATEGORY_ALLOW_MODE_ALL_EXCEPT_EXCLUDED;
+            $included_only_safe = Boxo_Constants::CATEGORY_ALLOW_MODE_INCLUDED_ONLY;
+
+            $all_selected_attb_safe = $allow_mode === Boxo_Constants::CATEGORY_ALLOW_MODE_ALL ? 'selected' : '';
+            $all_except_excluded_selected_attb_safe = $allow_mode === Boxo_Constants::CATEGORY_ALLOW_MODE_ALL_EXCEPT_EXCLUDED ? 'selected' : '';
+            $included_only_selected_attb_safe = $allow_mode === Boxo_Constants::CATEGORY_ALLOW_MODE_INCLUDED_ONLY ? 'selected' : '';
+
+            $all_label_safe = esc_html__('No category filter', 'boxo-return');
+            $all_except_excluded_label_safe = esc_html__('Exclude products in these categories:', 'boxo-return');
+            $included_only_label_safe = esc_html__('Only include products in these categories:', 'boxo-return');
+
+            $allow_mode_safe = esc_js($allow_mode);
+
+            $excluded_category_picker = Boxo_CategoryPicker::render(
+                'boxo_options[excluded_category_ids]',
+                Boxo_Options::excluded_category_ids()
+            );
+
+            $included_category_picker = Boxo_CategoryPicker::render(
+                'boxo_options[included_category_ids]',
+                Boxo_Options::included_category_ids()
+            );
+
+            echo <<<HTML
+            <div class="boxo_settings-field" x-data="{allowMode: '$allow_mode_safe'}">
+                <select 
+                    id="boxo_category-allow-mode-select" 
+                    name="boxo_options[category_allow_mode]" 
+                    class="regular-text"
+                    x-model="allowMode">
+                    <option value="$all_safe" $all_selected_attb_safe>$all_label_safe</option>
+                    <option value="$all_except_excluded_safe" $all_except_excluded_selected_attb_safe>$all_except_excluded_label_safe</option>
+                    <option value="$included_only_safe" $included_only_selected_attb_safe>$included_only_label_safe</option>
+                </select>
+                <!-- Using x-show instead of x-if, so that invisible settings are not cleared on save. -->
+                <div x-show="allowMode === '$all_except_excluded_safe'" x-cloak>
+                    $excluded_category_picker
+                </div>
+                <div x-show="allowMode === '$included_only_safe'" x-cloak>
+                    $included_category_picker
+                </div>
+            </div>
+            HTML;
+        }
+
+        /**
+         * @return void
+         */
+        public static function add_product_allow_mode_field()
+        {
             $allow_mode = Boxo_Options::product_allow_mode();
 
-            $all_safe = Boxo_Options::PRODUCT_ALLOW_MODE_ALL;
-            $all_except_excluded_safe = Boxo_Options::PRODUCT_ALLOW_MODE_ALL_EXCEPT_EXCLUDED;
-            $included_only_safe = Boxo_Options::PRODUCT_ALLOW_MODE_INCLUDED_ONLY;
+            $all_safe = Boxo_Constants::PRODUCT_ALLOW_MODE_ALL;
+            $all_except_excluded_safe = Boxo_Constants::PRODUCT_ALLOW_MODE_ALL_EXCEPT_EXCLUDED;
+            $included_only_safe = Boxo_Constants::PRODUCT_ALLOW_MODE_INCLUDED_ONLY;
 
-            $all_selected_attb_safe = $allow_mode == Boxo_Options::PRODUCT_ALLOW_MODE_ALL ? 'selected' : '';
-            $all_except_excluded_selected_attb_safe = $allow_mode == Boxo_Options::PRODUCT_ALLOW_MODE_ALL_EXCEPT_EXCLUDED ? 'selected' : '';
-            $included_only_selected_attb_safe = $allow_mode == Boxo_Options::PRODUCT_ALLOW_MODE_INCLUDED_ONLY ? 'selected' : '';
+            $all_selected_attb_safe = $allow_mode === Boxo_Constants::PRODUCT_ALLOW_MODE_ALL ? 'selected' : '';
+            $all_except_excluded_selected_attb_safe = $allow_mode === Boxo_Constants::PRODUCT_ALLOW_MODE_ALL_EXCEPT_EXCLUDED ? 'selected' : '';
+            $included_only_selected_attb_safe = $allow_mode === Boxo_Constants::PRODUCT_ALLOW_MODE_INCLUDED_ONLY ? 'selected' : '';
 
-            $all_label_safe = esc_html__('All products', 'boxo-return');
-            $all_except_excluded_label_safe = esc_html__('All products except:', 'boxo-return');
-            $included_only_label_safe = esc_html__('Only these products:', 'boxo-return');
+            $all_label_safe = esc_html__('No product filter', 'boxo-return');
+            $all_except_excluded_label_safe = esc_html__('Exclude these products:', 'boxo-return');
+            $included_only_label_safe = esc_html__('Include these products:', 'boxo-return');
+
+            $description_safe = esc_html__('Product filter settings override category filter settings when both apply to the same product.', 'boxo-return');
 
             $allow_mode_safe = esc_js($allow_mode);
 
@@ -290,15 +401,18 @@ if (!class_exists('Boxo_Settings')) {
 
             echo <<<HTML
             <div class="boxo_settings-field" x-data="{allowMode: '$allow_mode_safe'}">
-                <select 
-                    id="boxo_product-allow-mode-select" 
-                    name="boxo_options[product_allow_mode]" 
-                    class="regular-text"
-                    x-model="allowMode">
-                    <option value="$all_safe" $all_selected_attb_safe>$all_label_safe</option>
-                    <option value="$all_except_excluded_safe" $all_except_excluded_selected_attb_safe>$all_except_excluded_label_safe</option>
-                    <option value="$included_only_safe" $included_only_selected_attb_safe>$included_only_label_safe</option>
-                </select>
+                <div>
+                    <select 
+                        id="boxo_product-allow-mode-select" 
+                        name="boxo_options[product_allow_mode]" 
+                        class="regular-text"
+                        x-model="allowMode">
+                        <option value="$all_safe" $all_selected_attb_safe>$all_label_safe</option>
+                        <option value="$all_except_excluded_safe" $all_except_excluded_selected_attb_safe>$all_except_excluded_label_safe</option>
+                        <option value="$included_only_safe" $included_only_selected_attb_safe>$included_only_label_safe</option>
+                    </select>
+                    <p class="description">$description_safe</p>
+                </div>
                 <!-- Using x-show instead of x-if, so that invisible settings are not cleared on save. -->
                 <div x-show="allowMode === '$all_except_excluded_safe'" x-cloak>
                     $excluded_product_picker
@@ -310,13 +424,17 @@ if (!class_exists('Boxo_Settings')) {
             HTML;
         }
 
-        public static function add_cart_limit_enabled_field() {
+        /**
+         * @return void
+         */
+        public static function add_cart_limit_enabled_field()
+        {
             $enabled = Boxo_Options::cart_limit_enabled();
             $enabled_safe = $enabled ? 'true' : 'false';
             $checked_attb_safe = $enabled ? 'checked' : '';
             $label_safe = esc_html__('Enable cart limit', 'boxo-return');
             $description_safe = esc_html__('If enabled, reusable packaging will not be available when the cart exceeds the set amount of items.', 'boxo-return');
-            $limit_safe = esc_attr(Boxo_Options::cart_limit());
+            $limit_safe = esc_attr(strval(Boxo_Options::cart_limit()));
             $limit_label_safe = esc_html__('Max items:', 'boxo-return');
             echo <<<HTML
             <div class="boxo_settings-field" x-data="{enabled: $enabled_safe}">

@@ -1,4 +1,5 @@
 <?php
+
 if (!defined('ABSPATH')) {
     // Exit if accessed directly.
     exit;
@@ -11,8 +12,13 @@ add_action('admin_menu', 'Boxo_Admin::add_menu_item');
 add_filter('plugin_action_links_boxo-return/boxo-return.php', 'Boxo_Admin::add_settings_link');
 
 if (!class_exists('Boxo_Admin')) {
-    class Boxo_Admin {
-        public static function add_menu_item() {
+    class Boxo_Admin
+    {
+        /**
+         * @return void
+         */
+        public static function add_menu_item()
+        {
             if (!current_user_can('manage_woocommerce')) {
                 return;
             }
@@ -27,7 +33,11 @@ if (!class_exists('Boxo_Admin')) {
             );
         }
 
-        public static function add_options_page() {
+        /**
+         * @return void
+         */
+        public static function add_options_page()
+        {
             if (!current_user_can('manage_woocommerce')) {
                 return;
             }
@@ -52,7 +62,16 @@ if (!class_exists('Boxo_Admin')) {
             HTML;
         }
 
-        public static function add_settings_link($links) {
+        /**
+         * @param mixed $links
+         * @return mixed
+         */
+        public static function add_settings_link($links)
+        {
+            // If filter arg type is incorrect due to external code, just get out of the way and return the arg.
+            if (!is_array($links)) {
+                return $links;
+            }
             $url = admin_url('admin.php?page=boxo-return');
             $action_links = array(
                 'settings' => '<a href="' . esc_url($url) . '">' . esc_html__('Settings', 'boxo-return') . '</a>',
